@@ -1863,6 +1863,7 @@ body { overscroll-behavior-y: none !important; }
         <span id="modalTotalLiquidVal" class="text-lg font-black text-white font-mono-val">₹0</span>
       </div>
 
+      <button type="button" id="ftBalCheckBtn" onclick="ftOpenBalanceAudit()" class="w-full rounded-2xl p-3 text-left flex items-center gap-3 border border-white/10 bg-white/5"><i class="fa-solid fa-scale-balanced text-rose-300"></i><span class="flex-1 text-xs"><b class="block text-white text-[13px]">Balance check</b><span id="ftBalCheckSub" class="text-slate-400">Find negative balances and entries that may be wrong</span></span><i class="fa-solid fa-chevron-right text-slate-500 text-xs"></i></button>
       <div id="ftAccountWalletCarousel" class="relative select-none" aria-label="Swipe between accounts">
         <div id="ftAccountWalletStage" class="relative h-[190px] overflow-hidden rounded-2xl touch-pan-y"></div>
         <div id="ftAccountWalletDots" class="flex justify-center gap-2 py-2" aria-label="Account card position"></div>
@@ -2290,6 +2291,7 @@ body { overscroll-behavior-y: none !important; }
               <button type="button" onclick="openAccountModal()" class="text-[10px] text-cyan-400 font-semibold cursor-pointer">+ Edit</button>
             </div>
             <select id="expAccount" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:border-indigo-500 focus:outline-none"></select>
+            <div id="expAccBal" class="ftbal" aria-live="polite"></div>
           </div>
         </div>
 
@@ -2305,13 +2307,16 @@ body { overscroll-behavior-y: none !important; }
           <div>
             <label class="block text-[11px] font-semibold text-amber-400 mb-1">From Account (Sender) *</label>
             <select id="expTransferFrom" class="w-full bg-slate-900 border border-amber-500/40 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none"></select>
+            <div id="expFromBal" class="ftbal" aria-live="polite"></div>
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-emerald-400 mb-1">To Account (Receiver) *</label>
             <select id="expTransferTo" class="w-full bg-slate-900 border border-emerald-500/40 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none"></select>
+            <div id="expToBal" class="ftbal" aria-live="polite"></div>
           </div>
         </div>
 
+        <div id="expBalErr" class="hidden ftbal-err" role="alert"></div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-400 mb-1">Note / Description</label>
           <input type="text" id="expNote" autocomplete="off" placeholder="e.g. Dinner, EMI payment" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none">
@@ -3924,6 +3929,7 @@ body { overscroll-behavior-y: none !important; }
         subcategory = currentTransactionType === 'Expense' ? (document.getElementById('expSubcategory')?.value || '') : '';
       }
 
+      if (typeof ftGuardSubmit === 'function' && !ftGuardSubmit(editId, currentTransactionType, account, toAccount, amount)) return;
       if (editId) {
         const idx = expenseRecords.findIndex(r => String(r.id) === String(editId));
         if (idx !== -1) {
@@ -3977,6 +3983,7 @@ body { overscroll-behavior-y: none !important; }
     }
 
     function deleteExpense(id) {
+      if (typeof ftGuardDelete === 'function' && !ftGuardDelete(id)) return;
       if (confirm("Delete this transaction entry?")) {
         // Persist the deletion marker before changing the local list, so a stale cloud
         // snapshot cannot re-add this transaction after refresh or reconnection.
@@ -6669,7 +6676,8 @@ function openFinTrackProfile(){
  ${ftProfileSection('Preferences')}
  <div class="ft-profile-panel"><button id="ftProfileAIChatToggle" type="button" class="ft-profile-row" onclick="ftToggleAIChatEnabled()"><span class="ft-profile-icon" style="color:#a78bfa"><i class="fa-solid fa-comments"></i></span><span class="flex-1 min-w-0"><span class="block font-bold text-[13px]">FinTrack AI Advisor</span><span class="ft-profile-sub">${aiOn?'Advisor icon is visible':'Advisor icon is hidden. Your data is kept.'}</span></span><span id="ftProfileAIChatState" class="text-[10px] font-extrabold rounded-full px-2.5 py-1 ${aiOn?'text-emerald-300 bg-emerald-500/10':'text-slate-400 bg-slate-500/10'}">${aiOn?'ON':'OFF'}</span></button>
  ${row('fa-gear','App preferences','Theme and app configuration','openUnifiedSettings()','color:#a78bfa')}
- ${row('fa-envelope','Financial intelligence emails','Daily, weekly, mid-month and monthly reports','ftOpenEmailReportSettings()','color:#fbbf24')}</div>
+ ${row('fa-envelope','Financial intelligence emails','Daily, weekly, mid-month and monthly reports','ftOpenEmailReportSettings()','color:#fbbf24')}
+ ${row('fa-scale-balanced','Balance check','Find negative balances and entries that may be wrong','ftOpenBalanceAudit()','color:#f87171')}</div>
  ${ftRenderTimezoneSetting().replace('ft-profile-panel mb-3 p-3','ft-profile-panel p-3 mt-2.5')}
  ${ftProfileSection('Help')}
  <div class="ft-profile-panel">${row('fa-circle-info','About me · App guide','What each tab does and how to use it','ftOpenAboutFinTrack()','color:#22d3ee')}
@@ -7516,6 +7524,7 @@ function ftRecordEmi(ctx,i,mode){
  if(mode==='full'){amount=remaining;if(!(amount>0.004)){notify('This month’s EMI is already paid fully.');return;}}
  else{const el=document.getElementById('ftEmiPart_'+ctx+'_'+i);amount=Number(el&&el.value);if(!(amount>0)){notify('Enter the amount you paid.');return;}}
  const account=ftPayAccountVal('ftEmiAcc_'+ctx+'_'+i);if(!account){notify('Choose the account this EMI was paid from.');return;}
+ if(typeof ftGuardDebit==='function'&&!ftGuardDebit(account,amount))return;
  ftEnsureEmiCategory();
  const full=fresh.paid+amount>=fresh.emiDue-0.005;
  expenseRecords.push({id:'ftemi_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6),type:'Expense',date:ftDateKeyInTimezone(),amount:Math.round(amount*100)/100,category:'EMI',subcategory:ftResolveSubcategory('EMI',fresh.category),account,toAccount:'',note:fresh.name,emiLoanKey:fresh.key,emiMonth:mk,emiPayment:full?'full':'partial'});
@@ -7596,6 +7605,7 @@ function ftRecordRecurring(ctx,i,mode){
  else{const el=document.getElementById('ftRecPart_'+ctx+'_'+i);amount=Number(el&&el.value);if(!(amount>0)){notify('Enter the amount you paid.');return;}}
  const account=ftPayAccountVal('ftRecAcc_'+ctx+'_'+i)||r.account||ftAccountNames()[0]||'';
  if(!account){notify('Add an account first.');return;}
+ if(!income&&typeof ftGuardDebit==='function'&&!ftGuardDebit(account,amount))return;
  const type=income?'Income':'Expense',n=(expenseRecords||[]).filter(x=>String(x.recurringOccurrenceId||'')===occ).length+1,cat=r.category||(income?'Other Income':'Other');
  expenseRecords.push({id:'ftrec_'+occ.replace(/[^a-zA-Z0-9_-]/g,'_')+'_'+n,type,date:ftDateKeyInTimezone(),amount:Math.round(amount*100)/100,category:cat,subcategory:income?'':ftResolveSubcategory(cat,r.subcategory),account,toAccount:'',note:String(r.name||'Recurring'),recurringOccurrenceId:occ});
  const complete=paid+amount>=total-0.005;
@@ -10920,4 +10930,199 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 window.ftRenderProjection=()=>guard(renderProj);
 })();
 </script>
+<style id="ft-bal-css">
+.ftbal{margin-top:5px;font-size:11px;line-height:1.35;color:#94a3b8;min-height:15px}
+.ftbal b{font-weight:800;color:#e2e8f0}.ftbal .neg{color:#fb7185}.ftbal .pos{color:#6ee7b7}
+.ftbal-err{margin-top:-4px;padding:8px 10px;border-radius:12px;background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.4);color:#fda4af;font-size:12px;font-weight:700}
+#ftBalAudit{position:fixed;inset:0;z-index:100120;background:#030712;color:#e2e8f0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
+#ftBalAudit.on{display:block}
+#ftBalAudit .ba-w{max-width:480px;margin:0 auto;padding:14px 14px calc(30px + env(safe-area-inset-bottom))}
+.ba-top{display:flex;align-items:center;gap:10px;position:sticky;top:0;background:#030712;padding:6px 0 10px;z-index:2}
+.ba-top h2{font-size:17px;font-weight:800;flex:1}
+.ba-x,.ba-btn{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#e2e8f0;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.ba-card{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);border-radius:18px;padding:12px 13px;margin-top:12px}
+.ba-card h3{font-size:13px;font-weight:800;display:flex;gap:8px;align-items:center}
+.ba-sub{font-size:11px;color:#94a3b8;margin-top:3px;line-height:1.45}
+.ba-big{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.ba-neg{color:#fb7185}.ba-pos{color:#6ee7b7}.ba-warn{color:#fbbf24}
+.ba-acc{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid rgba(255,255,255,.06);font-size:12px}
+.ba-acc:first-of-type{border-top:0}
+.ba-row{padding:9px 0;border-top:1px solid rgba(255,255,255,.07);font-size:12px}
+.ba-row:first-of-type{border-top:0}
+.ba-l{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ba-l b{font-weight:700}.ba-l span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ba-m{font-size:10.5px;color:#94a3b8;margin-top:2px}
+.ba-tag{display:inline-block;font-size:9px;font-weight:800;border-radius:6px;padding:1px 6px;margin-right:4px;background:rgba(251,191,36,.15);color:#fcd34d}
+.ba-tag.r{background:rgba(244,63,94,.18);color:#fda4af}.ba-tag.b{background:rgba(56,189,248,.16);color:#7dd3fc}
+.ba-ed{margin-top:5px;font-size:11px;font-weight:700;color:#a5b4fc;background:none;border:0;padding:2px 0;cursor:pointer}
+.ba-hint{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);font-size:11px;line-height:1.5;color:#fde68a}
+.ba-ok{padding:10px 12px;border-radius:12px;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);color:#6ee7b7;font-size:12px;font-weight:700;margin-top:12px}
+</style>
+<script id="ft-bal">
+/* Balance guard: no account or the overall balance may go negative because of an entry, live balance under account fields, and a Balance check screen. */
+(function(){
+ 'use strict';
+ var EPS=0.005;
+ function r2(n){return Math.round((Number(n)||0)*100)/100}
+ function money(v){try{return formatINR(r2(v))}catch(e){return '₹'+r2(v)}}
+ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function $(i){return document.getElementById(i)}
+ function recs(){return Array.isArray(expenseRecords)?expenseRecords:[]}
+ function isIn(t){return t==='income'||t==='inflow'}
+ function isOut(t){return t==='expense'||t==='spent'||t==='outflow'}
+ function balMap(list){
+  var m={};(accountsList||[]).forEach(function(a){m[a.name]=Number(a.initialBalance)||0});
+  (list||[]).forEach(function(r){var amt=ftTxAmount(r),t=ftTxType(r),s=ftTxSource(r),d=ftTxDestination(r);
+   if(isIn(t)){if(s in m)m[s]+=amt}else if(isOut(t)){if(s in m)m[s]-=amt}
+   else if(ftTxIsTransfer(r)){if(s in m)m[s]-=amt;if(d in m)m[d]+=amt}});
+  Object.keys(m).forEach(function(k){m[k]=r2(m[k])});return m}
+ function total(m){return r2(Object.keys(m).reduce(function(a,k){return a+m[k]},0))}
+ function without(id){return recs().filter(function(r){return !id||String(r.id)!==String(id)})}
+ /* Would applying `after` make any account (or the total) negative AND worse than before? returns list of problems */
+ function worse(before,after){
+  var bad=[];Object.keys(after).forEach(function(k){if(after[k]<-EPS&&after[k]<(before[k]||0)-EPS)bad.push({acc:k,now:before[k]||0,then:after[k]})});
+  var tb=total(before),ta=total(after);if(tb>=-EPS&&ta<-EPS)bad.push({total:true,now:tb,then:ta});return bad}
+
+ /* ---------- guards ---------- */
+ window.ftGuardSubmit=function(editId,type,account,toAccount,amount){
+  var t=String(type||'').toLowerCase(),before=balMap(recs()),base=without(editId),
+   after=balMap(base.concat([{id:'__draft',type:type,account:account,toAccount:toAccount,amount:amount}])),bad=worse(before,after),box=$('expBalErr');
+  if(!bad.length){if(box){box.classList.add('hidden');box.textContent=''}return true}
+  var avail=balMap(base)[account]||0,msg;
+  var src=bad.filter(function(b){return b.acc===account})[0];
+  if((isOut(t)||t==='transfer')&&src)msg='Insufficient balance in '+account+'. Available '+money(avail)+', you entered '+money(amount)+'.';
+  else if(bad[0].total)msg='This would make your overall balance negative ('+money(bad[0].then)+').';
+  else msg='This change would make '+bad[0].acc+' negative ('+money(bad[0].then)+').';
+  if(box){box.textContent=msg;box.classList.remove('hidden')}
+  try{notify(msg)}catch(e){}return false};
+ window.ftGuardDelete=function(id){
+  var before=balMap(recs()),after=balMap(without(id)),bad=worse(before,after);
+  if(!bad.length)return true;
+  var b=bad[0];alert(b.total?'Cannot delete: your overall balance would become negative ('+money(b.then)+').':'Cannot delete: '+b.acc+' would become negative ('+money(b.then)+'). Remove or reduce the later expenses from this account first.');return false};
+ window.ftGuardDebit=function(account,amount){
+  var m=balMap(recs()),avail=m[account];if(avail===undefined)return true;
+  if(r2(avail)+EPS>=r2(amount))return true;
+  try{notify('Insufficient balance in '+account+'. Available '+money(avail)+', needed '+money(amount)+'.')}catch(e){}return false};
+
+ /* ---------- live balance under the account fields ---------- */
+ function line(id,name,delta,showAfter){
+  var el=$(id);if(!el)return;
+  if(!name){el.innerHTML='';return}
+  var m=balMap(without(($('editExpenseId')||{}).value)),has=name in m,b=m[name];
+  if(!has){el.innerHTML='';return}
+  var h='Balance: <b class="'+(b<0?'neg':'')+'">'+money(b)+'</b>';
+  if(showAfter&&delta){var a=r2(b+delta);h+=' &rarr; after: <b class="'+(a<-EPS?'neg':'pos')+'">'+money(a)+'</b>'}
+  el.innerHTML=h}
+ var sig='';
+ function refresh(){
+  var modal=$('spendPopupModal');if(!modal||modal.style.display==='none'||getComputedStyle(modal).display==='none')return;
+  var type=(typeof currentTransactionType!=='undefined'&&currentTransactionType)||'Expense',amt=parseFloat(($('expAmount')||{}).value)||0,
+   acc=($('expAccount')||{}).value,from=($('expTransferFrom')||{}).value,to=($('expTransferTo')||{}).value,eid=($('editExpenseId')||{}).value;
+  var s=[type,amt,acc,from,to,eid,recs().length].join('|');if(s===sig)return;sig=s;
+  if(type==='Transfer'){line('expFromBal',from,-amt,amt>0);line('expToBal',to,amt,amt>0);var e=$('expAccBal');if(e)e.innerHTML=''}
+  else{line('expAccBal',acc,type==='Income'?amt:-amt,amt>0);var a=$('expFromBal'),b=$('expToBal');if(a)a.innerHTML='';if(b)b.innerHTML=''}
+  var box=$('expBalErr');if(!box)return;
+  var src=type==='Transfer'?from:acc;
+  if(amt>0&&src&&(type==='Expense'||type==='Transfer')){var avail=balMap(without(eid))[src];
+   if(avail!==undefined&&amt>avail+EPS){box.textContent='Insufficient balance in '+src+'. Available '+money(avail)+', you entered '+money(amt)+'.';box.classList.remove('hidden');return}}
+  box.classList.add('hidden');box.textContent=''}
+ setInterval(refresh,350);
+ document.addEventListener('input',function(e){if(e.target&&(e.target.id==='expAmount'))sig=''},true);
+ document.addEventListener('change',function(e){if(e.target&&/^exp(Account|TransferFrom|TransferTo)$/.test(e.target.id))sig=''},true);
+ document.addEventListener('click',function(){sig=''},true);
+
+ /* ---------- Balance check screen ---------- */
+ function today(){try{return ftDateKeyInTimezone()}catch(e){return new Date().toISOString().slice(0,10)}}
+ function label(r){var t=ftTxType(r);if(ftTxIsTransfer(r))return 'Transfer '+ftTxSource(r)+' → '+(ftTxDestination(r)||'?');return (r.category||t||'Entry')+(r.subcategory?' · '+r.subcategory:'')+(r.note?' · '+String(r.note).slice(0,40):'')}
+ function isAuto(r){var id=String(r.id||'');return /^ft(emi|rec)_/.test(id)}
+ function norm(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+ function analyse(){
+  var list=recs().filter(Boolean),names=(accountsList||[]).map(function(a){return a.name}),nameSet={};names.forEach(function(n){nameSet[n]=1});
+  var idx=list.map(function(r,i){return {r:r,i:i}});
+  idx.sort(function(a,b){return String(a.r.date||'').localeCompare(String(b.r.date||''))||a.i-b.i});
+  var ordered=idx.map(function(x){return x.r}),now=today(),maps=balMap(list),flags={};
+  function flag(r,kind,text,sev){var k=String(r.id);(flags[k]=flags[k]||[]).push({kind:kind,text:text,sev:sev||'w'})}
+  var issues=[];
+  // orphan accounts, odd types, bad amounts, future, duplicates, large
+  var norms={};names.forEach(function(n){norms[norm(n)]=n});
+  var orphan=[],weird=[],badAmt=[],future=[],dupMap={},dup=[],exp=[];
+  ordered.forEach(function(r){
+   var t=ftTxType(r),s=ftTxSource(r),d=ftTxDestination(r),amt=ftTxAmount(r);
+   if(!isIn(t)&&!isOut(t)&&!ftTxIsTransfer(r)){weird.push(r);flag(r,'type','Type "'+(r.type||'blank')+'" is not income, expense or transfer, so it is ignored in balances.','r')}
+   if(s&&!(s in nameSet)||ftTxIsTransfer(r)&&d&&!(d in nameSet)){orphan.push(r);var g=norms[norm(s)]||norms[norm(d)];flag(r,'acct','Account "'+((s&&!(s in nameSet))?s:d)+'" does not exist, so this entry is ignored in balances.'+(g?' Did you mean "'+g+'"?':''),'r')}
+   if(!s){orphan.push(r);flag(r,'acct','No account on this entry, so it is ignored in balances.','r')}
+   if(!(amt>0)){badAmt.push(r);flag(r,'amt','Amount is zero or negative.','r')}
+   if(String(r.date||'')>now){future.push(r);flag(r,'future','Dated '+r.date+' (in the future) but already counted in today\'s balance.','w')}
+   var dk=[r.date,t,amt,s,d,r.category||''].join('|');(dupMap[dk]=dupMap[dk]||[]).push(r);
+   if(isOut(t)&&amt>0)exp.push(amt)});
+  Object.keys(dupMap).forEach(function(k){var g=dupMap[k];if(g.length>1&&!g.every(isAuto)){g.forEach(function(r,i){if(i>0){dup.push(r);flag(r,'dup','Same date, amount, category and account as another entry ('+g.length+' times). Possible double entry.','w')}})}});
+  var large=[];
+  if(exp.length>=8){var sorted=exp.slice().sort(function(a,b){return a-b}),med=sorted[Math.floor(sorted.length/2)];
+   ordered.forEach(function(r){var t=ftTxType(r),amt=ftTxAmount(r);if(isOut(t)&&amt>=Math.max(10*med,10000)){large.push(r);flag(r,'large','Much larger than your typical expense (median '+money(med)+'). Check for an extra zero.','w')}})}
+  // per-account ledger
+  var accs=names.map(function(n){
+   var a=(accountsList||[]).filter(function(x){return x.name===n})[0],run=Number(a.initialBalance)||0,ev=[],firstNeg=-1,inn=0,out=0,incomeIn=0,trIn=0;
+   ordered.forEach(function(r){var dir=ftTxDirectionForAccount(r,n);if(dir==='none')return;var amt=ftTxAmount(r),t=ftTxType(r);
+    if(dir==='in'){run+=amt;inn+=amt;if(isIn(t))incomeIn+=amt;else trIn+=amt}else{run-=amt;out+=amt}
+    run=r2(run);ev.push({r:r,dir:dir,amt:amt,run:run});if(firstNeg<0&&run<-EPS)firstNeg=ev.length-1});
+   return {name:n,start:Number(a.initialBalance)||0,bal:maps[n],ev:ev,firstNeg:firstNeg,inn:inn,out:out,incomeIn:incomeIn,trIn:trIn}});
+  return {accs:accs,maps:maps,total:total(maps),flags:flags,orphan:orphan,weird:weird,badAmt:badAmt,future:future,dup:dup,large:large,ordered:ordered,now:now}}
+
+ function rowHTML(r,extra,runTxt,accName){
+  var t=ftTxType(r),amt=ftTxAmount(r),f=(window.__baFlags||{})[String(r.id)]||[];
+  var sign=ftTxIsTransfer(r)?'':(isIn(t)?'+':'−');
+  return '<div class="ba-row"><div class="ba-l"><b>'+esc(label(r))+'</b><span class="'+(isIn(t)?'ba-pos':'')+'">'+sign+money(amt)+'</span></div><div class="ba-m">'+esc(r.date||'no date')+' · '+esc(ftTxSource(r)||'no account')+(isAuto(r)?' · <span class="ba-tag b">AUTO</span>':'')+(runTxt?' · '+esc(accName||'balance')+' after: <b class="'+(extra<0?'ba-neg':'')+'">'+runTxt+'</b>':'')+'</div>'+
+   f.map(function(x){return '<div class="ba-m"><span class="ba-tag '+(x.sev==='r'?'r':'')+'">'+(x.kind==='type'?'TYPE':x.kind==='acct'?'ACCOUNT':x.kind==='amt'?'AMOUNT':x.kind==='future'?'FUTURE':x.kind==='dup'?'DUPLICATE':'LARGE')+'</span>'+esc(x.text)+'</div>'}).join('')+
+   '<button type="button" class="ba-edit ba-ed" data-id="'+esc(r.id)+'"><i class="fa-solid fa-pen"></i> Open to edit</button></div>'}
+
+ var lastReport='';
+ function render(){
+  var A=analyse();window.__baFlags=A.flags;var neg=A.accs.filter(function(a){return a.bal<-EPS}),rep=[];
+  var h='<div class="ba-w"><div class="ba-top"><h2>Balance check</h2><button type="button" class="ba-btn" id="baCopy">Copy report</button><button type="button" class="ba-x" id="baClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>';
+  h+='<div class="ba-card"><div class="ba-sub">Overall balance</div><div class="ba-big '+(A.total<-EPS?'ba-neg':'ba-pos')+'">'+money(A.total)+'</div><div class="ba-sub">Calculated as opening balances + income − expenses ± transfers across '+A.accs.length+' account'+(A.accs.length===1?'':'s')+', counting every entry up to its date, including future-dated ones.</div>';
+  h+=A.accs.map(function(a){return '<div class="ba-acc"><span>'+esc(a.name)+'<span class="ba-m"> · opening '+money(a.start)+'</span></span><b class="'+(a.bal<-EPS?'ba-neg':'')+'">'+money(a.bal)+'</b></div>'}).join('')+'</div>';
+  rep.push('Overall balance: '+money(A.total));A.accs.forEach(function(a){rep.push('- '+a.name+': '+money(a.bal)+' (opening '+money(a.start)+')')});
+  var probs=A.orphan.length+A.weird.length+A.badAmt.length;
+  if(!neg.length&&A.total>=-EPS&&!probs&&!A.dup.length&&!A.future.length&&!A.large.length)h+='<div class="ba-ok"><i class="fa-solid fa-circle-check"></i> No negative balances and nothing suspicious found.</div>';
+  neg.forEach(function(a){
+   var ev=a.ev,start=Math.max(0,a.firstNeg-2),shown=ev.slice(start);if(shown.length>14)shown=shown.slice(shown.length-14);
+   h+='<div class="ba-card"><h3><i class="fa-solid fa-triangle-exclamation ba-neg"></i> '+esc(a.name)+' is '+money(a.bal)+'</h3>';
+   h+='<div class="ba-sub">Opening '+money(a.start)+' + money in '+money(a.inn)+' − money out '+money(a.out)+' = <b class="ba-neg">'+money(a.bal)+'</b>.</div>';
+   var fn=a.firstNeg>=0?ev[a.firstNeg]:null;
+   if(fn)h+='<div class="ba-sub">It first went below zero on <b>'+esc(fn.r.date||'?')+'</b> with: '+esc(label(fn.r))+' ('+money(fn.amt)+').</div>';
+   var hints=[];
+   if(a.start===0&&ev.length&&ev[0].dir==='out')hints.push('The opening balance is ₹0 and the first entry is a payment. If this account already had money, set its opening balance in Accounts → Edit.');
+   if(!a.incomeIn&&!a.trIn)hints.push('No income or incoming transfer is recorded for this account. Was salary or a transfer recorded in a different account?');
+   else if(!a.incomeIn)hints.push('Only transfers have come into this account, no income. Check that income was not recorded under another account.');
+   var rich=A.accs.filter(function(x){return x.name!==a.name&&x.bal>0}).sort(function(x,y){return y.bal-x.bal})[0];
+   if(rich&&rich.bal>=Math.abs(a.bal))hints.push(rich.name+' holds '+money(rich.bal)+'. If some of these payments were actually made from '+rich.name+', they are recorded under the wrong account.');
+   var autoOut=ev.filter(function(e){return e.dir==='out'&&isAuto(e.r)}).length;if(autoOut)hints.push(autoOut+' payment'+(autoOut===1?' was':'s were')+' recorded automatically from EMI or recurring (tagged AUTO). Check they were paid from the right account.');
+   hints.forEach(function(x){h+='<div class="ba-hint">'+esc(x)+'</div>'});
+   h+='<div class="ba-sub" style="margin-top:10px"><b>Entries around where it went negative</b> (oldest first)</div>';
+   h+=shown.map(function(e){return rowHTML(e.r,e.run,money(e.run),a.name)}).join('');
+   rep.push('');rep.push('NEGATIVE: '+a.name+' '+money(a.bal)+(fn?' (first below zero on '+fn.r.date+': '+label(fn.r)+' '+money(fn.amt)+')':''));hints.forEach(function(x){rep.push('  hint: '+x)});
+   h+='</div>'});
+  function sect(title,icon,list,note,key){if(!list.length)return;h+='<div class="ba-card"><h3><i class="fa-solid '+icon+' ba-warn"></i> '+title+' ('+list.length+')</h3><div class="ba-sub">'+note+'</div>'+list.slice(0,25).map(function(r){return rowHTML(r)}).join('')+(list.length>25?'<div class="ba-m">…and '+(list.length-25)+' more</div>':'')+'</div>';rep.push('');rep.push(title+': '+list.length);list.slice(0,25).forEach(function(r){rep.push('  '+(r.date||'')+' '+label(r)+' '+money(ftTxAmount(r))+' ['+(ftTxSource(r)||'no account')+']')})}
+  sect('Entries ignored in balances','fa-ban',A.orphan.concat(A.weird.filter(function(r){return A.orphan.indexOf(r)<0})),'These point to an account that does not exist (renamed or deleted), or have an unknown type, so their money is not in any balance. This is a common reason a balance looks too low.');
+  sect('Zero or negative amounts','fa-circle-exclamation',A.badAmt,'Amounts should be positive. Use the entry type (income or expense) for direction.');
+  sect('Possible double entries','fa-clone',A.dup,'Same date, type, amount, category and account as an earlier entry. Delete the extra one if it was entered twice.');
+  sect('Future-dated entries','fa-calendar-day',A.future,'These are already subtracted or added in today\'s balance. If they are not paid yet, change the date or the entry.');
+  sect('Unusually large entries','fa-arrow-up-right-dots',A.large,'Much bigger than your usual expenses. A typo such as an extra zero would show up here.');
+  h+='<div class="ba-card"><div class="ba-sub">This screen only reads your data. Nothing is changed unless you open an entry and save it. New entries that would make an account or the overall balance negative are now blocked.</div></div></div>';
+  var root=$('ftBalAudit');root.innerHTML=h;lastReport='FinTrack balance check '+A.now+'\n'+rep.join('\n')}
+ window.ftOpenBalanceAudit=function(){
+  var root=$('ftBalAudit');if(!root){root=document.createElement('div');root.id='ftBalAudit';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');
+   root.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button');if(!t)return;
+    if(t.id==='baClose')root.classList.remove('on');
+    else if(t.id==='baCopy'){try{navigator.clipboard.writeText(lastReport);t.textContent='Copied'}catch(x){t.textContent='Copy failed'}}
+    else if(t.classList.contains('ba-edit')){var id=t.getAttribute('data-id');root.classList.remove('on');try{['liquidAccountsModal','ftProfilePage'].forEach(function(m){var el=$(m);if(el&&el.style&&el.style.display==='block')hideModal(m)})}catch(x){}setTimeout(function(){try{editExpense(id)}catch(x){alert('Could not open this entry.')}},60)}});
+   document.body.appendChild(root)}
+  render();root.classList.add('on');root.scrollTop=0};
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var r=$('ftBalAudit');if(r)r.classList.remove('on')}});
+ function badge(){try{var n=Object.values(balMap(recs())).filter(function(v){return v<-EPS}).length,sub=$('ftBalCheckSub');if(sub)sub.innerHTML=n?'<span class="ba-neg" style="font-weight:700">'+n+' account'+(n===1?'':'s')+' negative. Tap to see why</span>':'Find negative balances and entries that may be wrong'}catch(e){}}
+ setInterval(badge,2000);setTimeout(badge,800);
+ window.__ftBalAnalyse=analyse;window.__ftBalMap=balMap;
+})();
+</script>
+
 </body></html>
