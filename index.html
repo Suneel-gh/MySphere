@@ -267,7 +267,7 @@
 .ft-expense-share{font-size:10px;color:#a5b4fc;text-align:right;font-variant-numeric:tabular-nums}
 .ft-expense-amount{font-size:10px;color:#e2e8f0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:480px){
- .ft-bottom-nav{left:4px!important;right:4px!important;padding-left:2px!important;padding-right:2px!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:0!important}.ft-nav-btn{font-size:7px!important;gap:3px!important;padding-left:0!important;padding-right:0!important;min-height:43px!important}.ft-nav-btn span{font-size:7px!important;letter-spacing:-.04em!important}.ft-nav-btn i{font-size:13px!important}.ft-nav-plus{width:39px!important;height:39px!important;margin-top:-12px!important;font-size:19px!important}
+ .ft-bottom-nav{left:4px!important;right:4px!important;padding-left:2px!important;padding-right:2px!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:0!important}.ft-nav-btn{font-size:7px!important;gap:3px!important;padding-left:0!important;padding-right:0!important;min-height:43px!important}.ft-nav-btn span{font-size:7px!important;letter-spacing:-.04em!important}.ft-nav-btn i{font-size:13px!important}.ft-nav-plus{width:39px!important;height:39px!important;margin-top:-12px!important;font-size:19px!important}
  #hubViewContainer{padding-bottom:0!important}
  #ftRedesignHome{gap:.32rem!important;padding-bottom:.05rem!important}
  #ftRedesignHome.space-y-4>*+*{margin-top:.32rem!important}
@@ -349,7 +349,7 @@ body.ft-light .text-white,body.ft-light .text-slate-100,body.ft-light .text-slat
 body.ft-light .text-slate-400,body.ft-light .text-slate-500{color:#64748b!important}
 body.ft-light input,body.ft-light select,body.ft-light textarea{background:#fff!important;color:#111827!important;border-color:#cbd5e1!important}
 .ft-home-card{background:var(--ft-card);border:1px solid var(--ft-border);border-radius:26px;box-shadow:0 14px 36px rgba(20,30,70,.18)}
-.ft-bottom-nav{position:fixed;bottom:8px;left:14px;right:14px;z-index:40;max-width:520px;margin:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end;background:rgba(7,12,30,.94);border:1px solid var(--ft-border);border-radius:28px;backdrop-filter:blur(22px);box-shadow:0 10px 36px #0005}
+.ft-bottom-nav{position:fixed;bottom:8px;left:14px;right:14px;z-index:40;max-width:520px;margin:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;background:rgba(7,12,30,.94);border:1px solid var(--ft-border);border-radius:28px;backdrop-filter:blur(22px);box-shadow:0 10px 36px #0005}
 body.ft-light .ft-bottom-nav{background:rgba(255,255,255,.95)}
 .ft-nav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;color:#8b95ab;font-size:9px;font-weight:700;min-width:0;padding-left:0;padding-right:0}.ft-nav-btn span{white-space:nowrap;letter-spacing:-.02em}.ft-nav-btn i{font-size:16px}
 .ft-nav-btn.active{color:#a78bfa}.ft-nav-btn i{font-size:18px}.ft-nav-plus{width:54px;height:54px;margin-top:-21px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#5b21b6);border:2px solid #c4b5fd;color:white;font-size:24px;box-shadow:0 0 24px #8b5cf677}
@@ -6558,10 +6558,9 @@ body { overscroll-behavior-y: none !important; }
 <nav id="ftPersistentNav" class="ft-bottom-nav" aria-label="Main navigation">
  <button type="button" class="ft-nav-btn active" id="ftNavHome" onclick="goFinTrackHome()"><i class="fa-solid fa-house"></i><span>Today</span></button>
  <button type="button" class="ft-nav-btn" id="ftNavSpend" onclick="navigateToModule('daily')"><i class="fa-solid fa-list-check"></i><span>Spend</span></button>
+  <button type="button" class="ft-nav-btn" id="ftNavPlus" onclick="ftToggleQuickActions()" aria-label="Quick actions"><span class="ft-nav-plus flex items-center justify-center"><i class="fa-solid fa-plus"></i></span></button>
  <button type="button" class="ft-nav-btn" id="ftNavBudget" onclick="navigateToModule('planner')"><i class="fa-solid fa-chart-pie"></i><span>Plan</span></button>
- <button type="button" class="ft-nav-btn" id="ftNavPlus" onclick="ftToggleQuickActions()" aria-label="Quick actions"><span class="ft-nav-plus flex items-center justify-center"><i class="fa-solid fa-plus"></i></span></button>
  <button type="button" class="ft-nav-btn" id="ftNavEmi" onclick="navigateToModule('debt')"><i class="fa-solid fa-scale-balanced"></i><span>Loans</span></button>
- <button type="button" class="ft-nav-btn" id="ftNavInsights" onclick="openBudgetInsights()"><i class="fa-solid fa-chart-line"></i><span>Insights</span></button>
 </nav>
 <script id="fintrack-redesign-functions">
 let ftExpensePieChart = null;
