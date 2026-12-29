@@ -6719,12 +6719,17 @@ function openFinTrackProfile(){
     ${tile('fa-clock-rotate-left','#a78bfa','Safety &amp; history','','ftOpenSafety()')}
    </div>
    <p id="ftProfileSyncResult" role="status" class="text-[10px] text-slate-500 px-1 mt-2">Auto-sync is on.</p>`})()}
-  ${ftProfileSection('Settings')}
+  ${ftProfileSection('Your data')}
+  <div class="ft-pt-grid c4"><button type="button" class="ft-pt" onclick="openAccountModal()"><span class="ft-pt-i" style="color:#34d399"><i class="fa-solid fa-wallet"></i></span><span class="ft-pt-l">Accounts</span></button><button type="button" class="ft-pt" onclick="openExpenseCategoryModal('Expense')"><span class="ft-pt-i" style="color:#f472b6"><i class="fa-solid fa-tags"></i></span><span class="ft-pt-l">Categories</span></button><button type="button" class="ft-pt" onclick="exportJSONBackup()"><span class="ft-pt-i" style="color:#38bdf8"><i class="fa-solid fa-file-export"></i></span><span class="ft-pt-l">Backup</span></button><button type="button" class="ft-pt" onclick="triggerImportFileInput()"><span class="ft-pt-i" style="color:#fbbf24"><i class="fa-solid fa-file-import"></i></span><span class="ft-pt-l">Import</span></button></div>
+  ${ftProfileSection('Preferences')}
   <div class="ft-profile-panel ft-compact">
    <button id="ftProfileAIChatToggle" type="button" class="ft-profile-row" onclick="ftToggleAIChatEnabled()"><span class="ft-profile-icon" style="color:#a78bfa"><i class="fa-solid fa-comments"></i></span><span class="flex-1 min-w-0 font-bold text-[13px]">AI Advisor</span><span id="ftProfileAIChatState" class="text-[10px] font-extrabold rounded-full px-2.5 py-1 ${aiOn?'text-emerald-300 bg-emerald-500/10':'text-slate-400 bg-slate-500/10'}">${aiOn?'ON':'OFF'}</span></button>
    ${row('fa-gear','App preferences','','openUnifiedSettings()','color:#a78bfa')}
    <details class="ft-prof-det"><summary class="ft-profile-row" style="list-style:none"><span class="ft-profile-icon" style="color:#38bdf8"><i class="fa-solid fa-earth-asia"></i></span><span class="flex-1 min-w-0 font-bold text-[13px]">Time zone</span><span class="text-[10px] text-slate-400 truncate" style="max-width:46%">${ftProfileEscape(String(ftGetDefaultTimezone()))}</span><i class="fa-solid fa-chevron-down text-slate-500 text-[10px]"></i></summary>
     <div class="px-3 pb-3">${ftRenderTimezoneSetting().replace('ft-profile-panel mb-3 p-3','p-1')}</div></details>
+  </div>
+  ${ftProfileSection('Help')}
+  <div class="ft-profile-panel ft-compact">
    ${row('fa-circle-info','About &amp; app guide','','ftOpenAboutFinTrack()','color:#22d3ee')}
    <details class="ft-prof-det"><summary class="ft-profile-row" style="list-style:none"><span class="ft-profile-icon" style="color:#34d399"><i class="fa-solid fa-shield-halved"></i></span><span class="flex-1 min-w-0 font-bold text-[13px]">Good account practices</span><i class="fa-solid fa-chevron-down text-slate-500 text-[10px]"></i></summary><ul class="list-disc pl-9 pr-3 pb-3 space-y-1 text-[11px] text-slate-400"><li>Keep your email account secure and use a strong password.</li><li>Check cloud status after a manual sync.</li><li>Keep a separate backup of important financial data.</li></ul></details>
   </div>
@@ -11907,6 +11912,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 })();
 </script>
 <style id="ft-prof-css">
+#ftProfilePage .ft-pt-grid.c4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:0}
+#ftProfilePage .ft-pt-grid.c4 .ft-pt{min-height:62px;padding:8px 2px;border-radius:14px}
+#ftProfilePage .ft-pt-grid.c4 .ft-pt-i{width:28px;height:28px;font-size:13px}
+#ftProfilePage .ft-pt-grid.c4 .ft-pt-l{font-size:10px}
 #ftProfilePage .ft-pt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 #ftProfilePage .ft-pt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:74px;padding:10px 4px;border-radius:16px;text-align:center;border:1px solid rgba(100,116,139,.22);background:linear-gradient(145deg,rgba(14,32,58,.96),rgba(7,16,32,.98));color:#e2e8f0;transition:transform .15s,background .2s}
 #ftProfilePage .ft-pt:active{transform:scale(.96);background:rgba(56,189,248,.12)}
