@@ -3219,7 +3219,7 @@ body { overscroll-behavior-y: none !important; }
         setResult(`Sync failed: ${err?.message || 'Unknown cloud error'}`, 'text-rose-300');
       } finally {
         cloudSyncInProgress = false;
-        if (btn) { btn.disabled = false; btn.textContent = 'Sync data now'; btn.classList.remove('opacity-60'); }
+        if (btn) { btn.disabled = false; if (btn.dataset && btn.dataset.restore) btn.innerHTML = btn.dataset.restore; else btn.textContent = 'Sync data now'; btn.classList.remove('opacity-60'); }
       }
     }
 
@@ -6707,22 +6707,27 @@ function openFinTrackProfile(){
   <span class="text-[10px] text-cyan-300 font-bold shrink-0">Edit <i class="fa-solid fa-chevron-right text-[9px]"></i></span></div>
   <div class="grid grid-cols-4 gap-2 mt-3.5 pt-3 border-t border-white/10 text-center"><div><div class="text-sm font-black font-mono-val text-white">${nTx.toLocaleString('en-IN')}</div><div class="text-[9px] text-slate-400">Transactions</div></div><div><div class="text-sm font-black font-mono-val text-white">${nAcc}</div><div class="text-[9px] text-slate-400">Accounts</div></div><div><div class="text-sm font-black font-mono-val text-white">${nLoan}</div><div class="text-[9px] text-slate-400">Active loans</div></div>${(typeof window.ftScoreStat==='function'?window.ftScoreStat():'')}</div>
  </button>
- ${ftProfileSection('Account & sync')}
- <div class="ft-profile-panel"><button id="ftProfileSyncButton" type="button" class="ft-profile-row" onclick="manualSyncNow()"><span class="ft-profile-icon" style="color:#38bdf8"><i class="fa-solid fa-arrows-rotate"></i></span><span class="flex-1 min-w-0"><span class="block font-bold text-[13px]">Sync now</span><span class="ft-profile-sub">Back up your records to your cloud account</span></span><i class="fa-solid fa-chevron-right text-slate-500 text-[10px]"></i></button>
- ${row('fa-cloud','Cloud status',ftProfileEscape(status)+' · '+ftProfileEscape(email),'ftCloudRowAction()','color:#34d399')}
- <div class="px-3.5 py-2 border-t border-white/5"><p id="ftProfileSyncResult" role="status" class="text-[10px] text-slate-400 leading-snug">Automatic sync stays on. Use Sync now for a manual backup. Cloud status opens sign in / sign up.</p></div></div>
- ${ftProfileSection('Preferences')}
- <div class="ft-profile-panel"><button id="ftProfileAIChatToggle" type="button" class="ft-profile-row" onclick="ftToggleAIChatEnabled()"><span class="ft-profile-icon" style="color:#a78bfa"><i class="fa-solid fa-comments"></i></span><span class="flex-1 min-w-0"><span class="block font-bold text-[13px]">FinTrack AI Advisor</span><span class="ft-profile-sub">${aiOn?'Advisor icon is visible':'Advisor icon is hidden. Your data is kept.'}</span></span><span id="ftProfileAIChatState" class="text-[10px] font-extrabold rounded-full px-2.5 py-1 ${aiOn?'text-emerald-300 bg-emerald-500/10':'text-slate-400 bg-slate-500/10'}">${aiOn?'ON':'OFF'}</span></button>
- ${row('fa-gear','App preferences','Theme and app configuration','openUnifiedSettings()','color:#a78bfa')}
- ${row('fa-envelope','Financial intelligence emails','Daily, weekly, mid-month and monthly reports','ftOpenEmailReportSettings()','color:#fbbf24')}
- ${row('fa-scale-balanced','Balance check','Find negative balances and entries that may be wrong','ftOpenBalanceAudit()','color:#f87171')}
- ${row('fa-life-ring','Data recovery','Find extra or wrong entries and compare with a backup','ftOpenRecovery()','color:#38bdf8')}
- ${row('fa-shield-halved','Data safety','Restore points, recently deleted, sync protection','ftOpenSafety()','color:#34d399')}
- ${row('fa-clock-rotate-left','Go back to a previous day','Revert all data to any of the last 45 days in one tap','ftOpenSafety()','color:#fbbf24')}</div>
- ${ftRenderTimezoneSetting().replace('ft-profile-panel mb-3 p-3','ft-profile-panel p-3 mt-2.5')}
- ${ftProfileSection('Help')}
- <div class="ft-profile-panel">${row('fa-circle-info','About me · App guide','What each tab does and how to use it','ftOpenAboutFinTrack()','color:#22d3ee')}
- <details class="px-3.5 py-2.5 border-t border-white/5"><summary class="text-[12px] font-bold cursor-pointer list-none flex items-center gap-2"><span class="ft-profile-icon" style="color:#34d399"><i class="fa-solid fa-shield-halved"></i></span><span class="flex-1">Good account practices</span><i class="fa-solid fa-chevron-down text-slate-500 text-[10px]"></i></summary><ul class="list-disc pl-5 mt-2 space-y-1 text-[11px] text-slate-400"><li>Keep your email account secure and use a strong password.</li><li>Check cloud status after a manual sync.</li><li>Keep a separate backup of important financial data.</li></ul></details></div>
+  ${(()=>{const syncInner='<span class="ft-pt-i" style="color:#38bdf8"><i class="fa-solid fa-arrows-rotate"></i></span><span class="ft-pt-l">Sync now</span>';
+   const tile=(icon,tone,label,sub,action)=>`<button type="button" class="ft-pt" onclick="${action}"><span class="ft-pt-i" style="color:${tone}"><i class="fa-solid ${icon}"></i></span><span class="ft-pt-l">${label}</span>${sub?`<span class="ft-pt-s">${sub}</span>`:''}</button>`;
+   const subColor=status==='Connected'?'#6ee7b7':status==='Syncing'?'#fcd34d':'#94a3b8';
+   return `<div class="ft-pt-grid">
+    <button id="ftProfileSyncButton" type="button" class="ft-pt" onclick="manualSyncNow()" data-restore="${syncInner.replace(/"/g,'&quot;')}">${syncInner}</button>
+    ${tile('fa-cloud','#34d399','Cloud',`<span style="color:${subColor}">${ftProfileEscape(status)}</span>`,'ftCloudRowAction()')}
+    ${tile('fa-envelope','#fbbf24','Email reports','','ftOpenEmailReportSettings()')}
+    ${tile('fa-scale-balanced','#f87171','Balance check','','ftOpenBalanceAudit()')}
+    ${tile('fa-life-ring','#38bdf8','Recovery','','ftOpenRecovery()')}
+    ${tile('fa-clock-rotate-left','#a78bfa','Safety &amp; history','','ftOpenSafety()')}
+   </div>
+   <p id="ftProfileSyncResult" role="status" class="text-[10px] text-slate-500 px-1 mt-2">Auto-sync is on.</p>`})()}
+  ${ftProfileSection('Settings')}
+  <div class="ft-profile-panel ft-compact">
+   <button id="ftProfileAIChatToggle" type="button" class="ft-profile-row" onclick="ftToggleAIChatEnabled()"><span class="ft-profile-icon" style="color:#a78bfa"><i class="fa-solid fa-comments"></i></span><span class="flex-1 min-w-0 font-bold text-[13px]">AI Advisor</span><span id="ftProfileAIChatState" class="text-[10px] font-extrabold rounded-full px-2.5 py-1 ${aiOn?'text-emerald-300 bg-emerald-500/10':'text-slate-400 bg-slate-500/10'}">${aiOn?'ON':'OFF'}</span></button>
+   ${row('fa-gear','App preferences','','openUnifiedSettings()','color:#a78bfa')}
+   <details class="ft-prof-det"><summary class="ft-profile-row" style="list-style:none"><span class="ft-profile-icon" style="color:#38bdf8"><i class="fa-solid fa-earth-asia"></i></span><span class="flex-1 min-w-0 font-bold text-[13px]">Time zone</span><span class="text-[10px] text-slate-400 truncate" style="max-width:46%">${ftProfileEscape(String(ftGetDefaultTimezone()))}</span><i class="fa-solid fa-chevron-down text-slate-500 text-[10px]"></i></summary>
+    <div class="px-3 pb-3">${ftRenderTimezoneSetting().replace('ft-profile-panel mb-3 p-3','p-1')}</div></details>
+   ${row('fa-circle-info','About &amp; app guide','','ftOpenAboutFinTrack()','color:#22d3ee')}
+   <details class="ft-prof-det"><summary class="ft-profile-row" style="list-style:none"><span class="ft-profile-icon" style="color:#34d399"><i class="fa-solid fa-shield-halved"></i></span><span class="flex-1 min-w-0 font-bold text-[13px]">Good account practices</span><i class="fa-solid fa-chevron-down text-slate-500 text-[10px]"></i></summary><ul class="list-disc pl-9 pr-3 pb-3 space-y-1 text-[11px] text-slate-400"><li>Keep your email account secure and use a strong password.</li><li>Check cloud status after a manual sync.</li><li>Keep a separate backup of important financial data.</li></ul></details>
+  </div>
  <p class="text-center text-[10px] text-slate-600 mt-5">FinTrack · Your money, your decisions</p></div>`);
  page.dataset.view='home';
 }
@@ -11901,4 +11906,18 @@ setTimeout(()=>guard(async()=>{
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')ftSnap('Auto',false)});
 })();
 </script>
+<style id="ft-prof-css">
+#ftProfilePage .ft-pt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+#ftProfilePage .ft-pt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:74px;padding:10px 4px;border-radius:16px;text-align:center;border:1px solid rgba(100,116,139,.22);background:linear-gradient(145deg,rgba(14,32,58,.96),rgba(7,16,32,.98));color:#e2e8f0;transition:transform .15s,background .2s}
+#ftProfilePage .ft-pt:active{transform:scale(.96);background:rgba(56,189,248,.12)}
+#ftProfilePage .ft-pt[disabled]{opacity:.6}
+#ftProfilePage .ft-pt-i{width:32px;height:32px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(148,163,184,.12);font-size:14px}
+#ftProfilePage .ft-pt-l{font-size:11px;font-weight:800;line-height:1.1}
+#ftProfilePage .ft-pt-s{font-size:9px;font-weight:700;margin-top:-2px}
+#ftProfilePage .ft-compact .ft-profile-row{min-height:42px;padding:7px 13px}
+#ftProfilePage .ft-prof-det>summary::-webkit-details-marker{display:none}
+#ftProfilePage .ft-prof-det[open]>summary .fa-chevron-down{transform:rotate(180deg)}
+#ftProfilePage .ft-prof-det{border-bottom:1px solid rgba(148,163,184,.11)}
+#ftProfilePage .ft-prof-det:last-child{border-bottom:0}
+</style>
 </body></html>
