@@ -6717,7 +6717,8 @@ function openFinTrackProfile(){
  ${row('fa-envelope','Financial intelligence emails','Daily, weekly, mid-month and monthly reports','ftOpenEmailReportSettings()','color:#fbbf24')}
  ${row('fa-scale-balanced','Balance check','Find negative balances and entries that may be wrong','ftOpenBalanceAudit()','color:#f87171')}
  ${row('fa-life-ring','Data recovery','Find extra or wrong entries and compare with a backup','ftOpenRecovery()','color:#38bdf8')}
- ${row('fa-shield-halved','Data safety','Restore points, recently deleted, sync protection','ftOpenSafety()','color:#34d399')}</div>
+ ${row('fa-shield-halved','Data safety','Restore points, recently deleted, sync protection','ftOpenSafety()','color:#34d399')}
+ ${row('fa-clock-rotate-left','Go back to a previous day','Revert all data to any of the last 45 days in one tap','ftOpenSafety()','color:#fbbf24')}</div>
  ${ftRenderTimezoneSetting().replace('ft-profile-panel mb-3 p-3','ft-profile-panel p-3 mt-2.5')}
  ${ftProfileSection('Help')}
  <div class="ft-profile-panel">${row('fa-circle-info','About me · App guide','What each tab does and how to use it','ftOpenAboutFinTrack()','color:#22d3ee')}
@@ -11664,7 +11665,7 @@ guard(()=>{if(navigator.storage&&navigator.storage.persist)navigator.storage.per
 window.addEventListener('storage',e=>{if(e.storageArea===window.localStorage&&(e.key==='expense_records'||e.key==='expense_accounts')&&e.newValue!==e.oldValue)banner('tab','warn','<b>FinTrack changed in another window.</b> Reload so this screen does not overwrite the newer data.','Reload',()=>location.reload());});
 
 /* ---------- local restore points (IndexedDB) ---------- */
-const idb=()=>new Promise((res,rej)=>{const q=indexedDB.open('ft_safety',1);q.onupgradeneeded=()=>q.result.createObjectStore('snaps',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+const idb=()=>new Promise((res,rej)=>{const q=indexedDB.open('ft_safety',2);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('snaps'))d.createObjectStore('snaps',{keyPath:'id',autoIncrement:true});if(!d.objectStoreNames.contains('daily'))d.createObjectStore('daily',{keyPath:'day'});};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
 const store=(db,m)=>db.transaction('snaps',m).objectStore('snaps');
 const req=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const snapList=()=>idb().then(db=>req(store(db,'readonly').getAll())).then(a=>a.sort((x,y)=>y.ts-x.ts));
@@ -11810,14 +11811,43 @@ if(typeof _pn==='function')window.pushAllDataToCloudNow=async function(uid,optio
  if(ok){jset('ft_cloud_counts',{tx:n,debt:d,ts:Date.now()});LS.removeItem('ft_push_blocked');const b=$('fgb_push');if(b)b.remove();}
  return ok;};
 
+/* ---------- daily history: one state per day, revert in one click ---------- */
+const dStore=(db,m)=>db.transaction('daily',m).objectStore('daily');
+const dailyList=()=>idb().then(db=>req(dStore(db,'readonly').getAll())).then(a=>a.sort((x,y)=>y.day.localeCompare(x.day)));
+async function writeDaily(force){try{
+ if(!expenseRecords.length&&!debtRecords.length)return;const day=today(),db=await idb();
+ const ex=await req(dStore(db,'readonly').get(day)),n=expenseRecords.length;
+ if(ex&&!force&&ex.tx>=10&&n<ex.tx*0.5)return; // never let a sudden mass-loss overwrite today's good copy
+ const rec={day,ts:Date.now(),tx:n,debt:debtRecords.length,acc:accountsList.length,ids:expenseRecords.map(r=>String(r.id)),json:JSON.stringify(makePortfolioBackup())};
+ await req(dStore(db,'readwrite').put(rec));
+ const all=await dailyList();await Promise.all(all.slice(45).map(x=>req(dStore(db,'readwrite').delete(x.day))));
+ }catch(e){console.warn('daily',e)}}
+window.ftWriteDaily=writeDaily;
+let dTimer=0;const schedDaily=()=>{clearTimeout(dTimer);dTimer=setTimeout(()=>writeDaily(false),15000)};
+const _si2=Storage.prototype.setItem;
+Storage.prototype.setItem=function(k,v){const r=_si2.call(this,k,v);if(this===window.localStorage&&/^(expense_records|debt_records|monthly_budgets_v1|expense_accounts)$/.test(k))schedDaily();return r};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')writeDaily(false)});
+setTimeout(()=>writeDaily(false),5000);
+function applyState(json){ // replace everything with a saved state, keeping deletion markers consistent so nothing comes back from other devices
+ const data=typeof json==='string'?JSON.parse(json):json;
+ const cur=new Set(expenseRecords.map(r=>String(r.id))),tgt=new Set((data.expenseRecords||[]).map(r=>String(r.id)));
+ const tomb=new Set(getDeletedExpenseIds());cur.forEach(id=>{if(!tgt.has(id))tomb.add(id)});tgt.forEach(id=>tomb.delete(id));
+ LS.setItem('fintrack_deleted_expense_ids_v1',JSON.stringify([...tomb]));data.deletedExpenseIds=[...tomb];
+ window.__ftForcePush=true;try{window.importJSONContent(data,'replace',{quiet:true})}finally{setTimeout(()=>{window.__ftForcePush=false},6000)}
+ rerender();}
+window.ftApplyState=applyState;
+
 /* ---------- Data safety screen ---------- */
 async function render(){const r=$('ftSafe');if(!r)return;
- const snaps=await snapList().catch(()=>[]),tr=trash(),ed=jget('ft_edit_log_v1',[]),blk=jget('ft_push_blocked',null),cc=jget('ft_cloud_counts',null);
+ const daily=await dailyList().catch(()=>[]),snaps=await snapList().catch(()=>[]),tr=trash(),ed=jget('ft_edit_log_v1',[]),blk=jget('ft_push_blocked',null),cc=jget('ft_cloud_counts',null);
  const sig=(typeof firebaseUser!=='undefined'&&firebaseUser)?firebaseUser.email:'';
  r.innerHTML=`<div class="sf"><h2>Data safety<button class="x" data-a="close" aria-label="Close">✕</button></h2>
  <p style="font-size:12px;color:#94a3b8;margin:4px 0 12px">Every risky change takes a restore point first. Deleted items stay recoverable.</p>
  ${blk?`<div class="c" style="border-color:#fb7185;background:rgba(244,63,94,.12)"><b class="bad">Cloud sync is paused.</b><br>This device has ${blk.n} transactions; the cloud had ${blk.known}. Pull the cloud data into this device first. Only overwrite the cloud if you really deleted that data on purpose.
  <div class="g" style="margin-top:8px"><button class="b" data-a="pull">Pull cloud data here</button><button class="b d" data-a="force">Overwrite cloud…</button></div></div>`:''}
+ <h4>Go back to a previous day</h4><div class="c">${daily.length?daily.map((d,i)=>{const cur=new Set(expenseRecords.map(r=>String(r.id))),sn=new Set(d.ids||[]);let add=0,del=0;cur.forEach(x=>{if(!sn.has(x))add++});sn.forEach(x=>{if(!cur.has(x))del++});
+ const lab=new Date(d.day+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}),same=!add&&!del;
+ return `<div class="r"><span>${lab}${d.day===today()?' (today so far)':''}<small>${d.tx} transactions · ${d.debt} loans · saved ${new Date(d.ts).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}<br>${same?'<span class="ok">same entries as now</span>':`since then: ${add} added, ${del} deleted`}</small></span><button class="b" data-a="rd" data-d="${d.day}">Revert</button></div>`}).join(''):'The first daily copy is saved shortly after you open the app. From then on one copy is kept for each of the last 45 days.'}</div>
  <h4>Status</h4><div class="c">Transactions <b>${expenseRecords.length}</b> · Loans <b>${debtRecords.length}</b> · Accounts <b>${accountsList.length}</b><br>
  Restore points on this phone: <b>${snaps.length}</b>${snaps[0]?` (latest ${fdt(snaps[0].ts)})`:''}<br>
  Cloud: ${sig?`<span class="ok">signed in as ${esc(sig)}</span>${cc?`, last confirmed ${cc.tx} transactions at ${fdt(cc.ts)}`:''}`:'<span class="bad">not signed in — data is only on this phone</span>'}<br>
@@ -11835,10 +11865,16 @@ async function onClick(e){const b=e.target.closest('button[data-a]');if(!b)retur
  if(a==='dl')return guard(()=>exportJSONBackup());
  if(a==='bal'){r.classList.remove('on');return guard(()=>ftOpenBalanceAudit())}
  if(a==='rec'){r.classList.remove('on');return guard(()=>ftOpenRecovery())}
+ if(a==='rd'){const d=(await dailyList()).find(x=>x.day===b.dataset.d);if(!d)return;const cur=new Set(expenseRecords.map(r=>String(r.id))),sn=new Set(d.ids||[]);let add=0,del=0;cur.forEach(x=>{if(!sn.has(x))add++});sn.forEach(x=>{if(!cur.has(x))del++});
+  const lab=new Date(d.day+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  if(!confirm('Revert ALL data to how it was at the end of '+lab+'?\n\nThis removes '+add+' entr'+(add===1?'y':'ies')+' added since and brings back '+del+' deleted since.\n\nYour current data is saved first, so you can undo this.'))return;
+  await ftSnap('Before revert to '+d.day,true);const pre=JSON.stringify(makePortfolioBackup());
+  try{applyState(d.json)}catch(x){return alert('Revert failed: '+x.message+'. Nothing was changed.')}
+  r.classList.remove('on');notify('Reverted to '+lab);banner('revert','warn','<b>Reverted to '+esc(lab)+'.</b> Everything you entered after that is removed.','Undo revert',()=>{try{applyState(pre);notify('Revert undone')}catch(x){alert(x.message)}});return}
  if(a==='rs'){const s=(await snapList()).find(x=>String(x.id)===b.dataset.i);if(!s)return;
   if(!confirm('Replace ALL current data with the restore point from '+fdt(s.ts)+' ('+s.tx+' transactions)?\n\nYour current data is saved as a new restore point first.'))return;
-  await ftSnap('Before restoring '+fdt(s.ts),true);window.__ftForcePush=true;try{window.importJSONContent(s.json,'replace',{quiet:true});notify('Restored');}catch(x){alert('Restore failed: '+x.message)}
-  setTimeout(()=>{window.__ftForcePush=false},4000);rerender();return render()}
+  await ftSnap('Before restoring '+fdt(s.ts),true);try{applyState(s.json);notify('Restored');}catch(x){alert('Restore failed: '+x.message)}
+  return render()}
  if(a==='rt'){const t=trash().find(x=>x.id===b.dataset.i);if(t)restoreItem(t);return render()}
  if(a==='re'){const e0=jget('ft_edit_log_v1',[])[Number(b.dataset.i)];if(!e0)return;const i=expenseRecords.findIndex(x=>String(x.id)===String(e0.old.id));
   if(i<0)return alert('That transaction no longer exists. Use Recently deleted instead.');
@@ -11852,7 +11888,7 @@ async function onClick(e){const b=e.target.closest('button[data-a]');if(!b)retur
   const docs=q.docs.filter(d=>/^snap_/.test(d.id)).sort((x,y)=>y.id.localeCompare(x.id));
   window.__fgCloud=docs;box.innerHTML=docs.length?docs.map((d,i)=>`<div class="r"><span>${esc(d.id.slice(5))}<small>${(d.data().expenseRecords||[]).length} transactions</small></span><button class="b" data-a="cr" data-i="${i}">Restore</button></div>`).join(''):'No cloud restore points yet. One is saved each day you sync.'}catch(x){box.textContent='Could not load (cloud permissions may block extra documents): '+x.message}return}
  if(a==='cr'){const d=window.__fgCloud[Number(b.dataset.i)];if(!d)return;if(!confirm('Replace ALL data on this device with the cloud copy from '+d.id.slice(5)+'? Your current data is saved as a restore point first.'))return;
-  await ftSnap('Before cloud restore',true);window.__ftForcePush=true;try{window.importJSONContent(d.data(),'replace',{quiet:true});notify('Restored from cloud copy')}catch(x){alert(x.message)}setTimeout(()=>{window.__ftForcePush=false},4000);rerender();return render()}}
+  await ftSnap('Before cloud restore',true);try{applyState(d.data());notify('Restored from cloud copy')}catch(x){alert(x.message)}return render()}}
 
 /* ---------- start-up checks ---------- */
 setTimeout(()=>guard(async()=>{
