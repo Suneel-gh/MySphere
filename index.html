@@ -3946,7 +3946,7 @@ body { overscroll-behavior-y: none !important; }
       e.preventDefault();
       const editId = document.getElementById('editExpenseId').value;
       const date = document.getElementById('expDate').value;
-      const amount = parseFloat(document.getElementById('expAmount').value) || 0;
+      const amount = Math.round((parseFloat(document.getElementById('expAmount').value) || 0) * 100) / 100;
       const note = document.getElementById('expNote').value.trim();
 
       let category = '', account = '', toAccount = '', subcategory = '';
@@ -3965,6 +3965,7 @@ body { overscroll-behavior-y: none !important; }
       if (editId) {
         const idx = expenseRecords.findIndex(r => String(r.id) === String(editId));
         if (idx !== -1) {
+          if (typeof ftNoteEdit === 'function') ftNoteEdit(expenseRecords[idx]);
           expenseRecords[idx] = { ...expenseRecords[idx], type: currentTransactionType, date, amount, category, subcategory, account, toAccount, note };
           notify("Updated transaction");
         }
@@ -6715,7 +6716,8 @@ function openFinTrackProfile(){
  ${row('fa-gear','App preferences','Theme and app configuration','openUnifiedSettings()','color:#a78bfa')}
  ${row('fa-envelope','Financial intelligence emails','Daily, weekly, mid-month and monthly reports','ftOpenEmailReportSettings()','color:#fbbf24')}
  ${row('fa-scale-balanced','Balance check','Find negative balances and entries that may be wrong','ftOpenBalanceAudit()','color:#f87171')}
- ${row('fa-life-ring','Data recovery','Find extra or wrong entries and compare with a backup','ftOpenRecovery()','color:#38bdf8')}</div>
+ ${row('fa-life-ring','Data recovery','Find extra or wrong entries and compare with a backup','ftOpenRecovery()','color:#38bdf8')}
+ ${row('fa-shield-halved','Data safety','Restore points, recently deleted, sync protection','ftOpenSafety()','color:#34d399')}</div>
  ${ftRenderTimezoneSetting().replace('ft-profile-panel mb-3 p-3','ft-profile-panel p-3 mt-2.5')}
  ${ftProfileSection('Help')}
  <div class="ft-profile-panel">${row('fa-circle-info','About me · App guide','What each tab does and how to use it','ftOpenAboutFinTrack()','color:#22d3ee')}
@@ -11611,6 +11613,256 @@ function undo(id){const m=st.m;if(m<ftMonthKeyInTimezone())return;const list=get
   b.requiredAmount=r2((Number(b.requiredAmount)||0)-mv.req);b.plannedAmount=Math.max(0,r2((Number(b.plannedAmount)||0)-mv.plan));
   b._reqDelta=r2((Number(b._reqDelta)||0)-mv.req);b._planDelta=r2((Number(b._planDelta)||0)-mv.plan);b._moves.splice(i,1);});
  after();notify('Budget move undone');draw();}
+})();
+</script>
+<style id="ft-guard-css">
+.fg-banner{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:100002;max-width:520px;margin:0 auto;border-radius:16px;padding:11px 12px;font-size:12.5px;font-weight:700;line-height:1.45;color:#fff;box-shadow:0 12px 30px #0008;display:flex;gap:10px;align-items:flex-start}
+.fg-banner.err{background:linear-gradient(100deg,#9f1239,#be123c)}.fg-banner.warn{background:linear-gradient(100deg,#92400e,#b45309)}
+.fg-banner button{flex:none;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.16);color:#fff;border-radius:10px;padding:6px 10px;font-weight:800;font-size:11.5px}
+.fg-banner .x{border:0;background:transparent;font-size:16px;padding:0 2px}
+#ftUndoBar{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:100001;max-width:480px;margin:0 auto;background:#1e293b;border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:16px;padding:11px 14px;display:none;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;box-shadow:0 12px 30px #0009}
+#ftUndoBar.on{display:flex;animation:bmUp .25s ease-out}
+#ftUndoBar button{background:#6366f1;color:#fff;border:0;border-radius:10px;padding:7px 14px;font-weight:900}
+#ftSafe{position:fixed;inset:0;z-index:99990;background:#050914;overflow:auto;display:none;color:#e2e8f0}
+#ftSafe.on{display:block}
+#ftSafe .sf{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px 40px}
+#ftSafe h2{font-size:20px;font-weight:900;color:#fff;display:flex;justify-content:space-between;align-items:center}
+#ftSafe h4{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#94a3b8;margin:18px 0 8px}
+#ftSafe .c{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:12px;font-size:12.5px;line-height:1.6}
+#ftSafe .r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:12.5px}
+#ftSafe .r:last-child{border-bottom:0}
+#ftSafe .r small{display:block;color:#94a3b8;font-size:11px}
+#ftSafe button.b{background:rgba(99,102,241,.2);border:1px solid rgba(129,140,248,.5);color:#c7d2fe;border-radius:11px;padding:7px 11px;font-weight:800;font-size:12px}
+#ftSafe button.b.d{background:rgba(244,63,94,.15);border-color:rgba(251,113,133,.5);color:#fda4af}
+#ftSafe .x{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);border:0;color:#cbd5e1}
+#ftSafe .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ftSafe .ok{color:#6ee7b7}#ftSafe .bad{color:#fda4af}
+</style>
+<script id="ft-guard">
+(function(){
+'use strict';
+if(window.__ftGuard)return;window.__ftGuard=1;
+const $=id=>document.getElementById(id),LS=localStorage;
+const jget=(k,d)=>{try{const v=JSON.parse(LS.getItem(k));return v==null?d:v}catch(e){return d}};
+const jset=(k,v)=>{try{LS.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>{try{return formatINR(n)}catch(e){return '₹'+n}};
+const fdt=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const today=()=>{try{return ftDateKeyInTimezone()}catch(e){return new Date().toISOString().slice(0,10)}};
+const guard=fn=>{try{return fn()}catch(e){console.warn('ft-guard',e)}};
+
+/* ---------- banners ---------- */
+function banner(key,kind,html,btn,fn,sticky){let b=$('fgb_'+key);if(b)b.remove();b=document.createElement('div');b.id='fgb_'+key;b.className='fg-banner '+kind;
+ b.innerHTML='<div style="flex:1">'+html+'</div>'+(btn?'<button type="button" data-a="go">'+esc(btn)+'</button>':'')+'<button type="button" class="x" data-a="x" aria-label="Dismiss">✕</button>';
+ b.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(a==='x')b.remove();if(a==='go'){b.remove();fn&&fn();}};document.body.appendChild(b);
+ let n=document.querySelectorAll('.fg-banner').length-1;b.style.top='calc('+(8+n*84)+'px + env(safe-area-inset-top))';}
+
+/* ---------- storage write watchdog + persistence + multi-tab ---------- */
+const _si=Storage.prototype.setItem;
+Storage.prototype.setItem=function(k,v){try{return _si.call(this,k,v)}catch(e){if(this===window.localStorage)banner('quota','err','<b>Not saved.</b> Phone storage is full, so your last change was NOT stored. Download a backup now and free up space.','Backup',()=>guard(()=>exportJSONBackup()));throw e}};
+guard(()=>{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(ok=>LS.setItem('ft_persisted',ok?'1':'0'))});
+window.addEventListener('storage',e=>{if(e.storageArea===window.localStorage&&(e.key==='expense_records'||e.key==='expense_accounts')&&e.newValue!==e.oldValue)banner('tab','warn','<b>FinTrack changed in another window.</b> Reload so this screen does not overwrite the newer data.','Reload',()=>location.reload());});
+
+/* ---------- local restore points (IndexedDB) ---------- */
+const idb=()=>new Promise((res,rej)=>{const q=indexedDB.open('ft_safety',1);q.onupgradeneeded=()=>q.result.createObjectStore('snaps',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+const store=(db,m)=>db.transaction('snaps',m).objectStore('snaps');
+const req=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const snapList=()=>idb().then(db=>req(store(db,'readonly').getAll())).then(a=>a.sort((x,y)=>y.ts-x.ts));
+const snapPut=o=>idb().then(db=>req(store(db,'readwrite').add(o)));
+const snapDel=id=>idb().then(db=>req(store(db,'readwrite').delete(id)));
+function ftSnap(reason,force){try{
+ if(!expenseRecords.length&&!debtRecords.length)return Promise.resolve(false);
+ const last=Number(LS.getItem('ft_last_snap_ts')||0);if(!force&&Date.now()-last<10*60e3)return Promise.resolve(false);
+ const json=JSON.stringify(makePortfolioBackup());LS.setItem('ft_last_snap_ts',String(Date.now()));
+ return snapPut({ts:Date.now(),reason,tx:expenseRecords.length,debt:debtRecords.length,acc:accountsList.length,json})
+  .then(()=>snapList()).then(l=>Promise.all(l.slice(25).map(x=>snapDel(x.id)))).then(()=>true).catch(()=>false);
+ }catch(e){return Promise.resolve(false)}}
+window.ftSnap=ftSnap;
+
+/* ---------- trash (recently deleted) + undo ---------- */
+const trash=()=>jget('ft_trash_v1',[]);
+function trashAdd(kind,data,label){const t=trash();t.unshift({id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind,data,label,ts:Date.now()});jset('ft_trash_v1',t.slice(0,80));}
+let undoTimer=0;
+function undoBar(msg,fn){let b=$('ftUndoBar');if(!b){b=document.createElement('div');b.id='ftUndoBar';document.body.appendChild(b);}
+ b.innerHTML='<span>'+esc(msg)+'</span><button type="button">Undo</button>';b.classList.add('on');
+ b.querySelector('button').onclick=()=>{b.classList.remove('on');clearTimeout(undoTimer);fn()};clearTimeout(undoTimer);undoTimer=setTimeout(()=>b.classList.remove('on'),9000);}
+const rerender=()=>{['renderExpenseHistoryTable','renderDailySummary','renderHistoryTable','renderDashboard','renderHubOverview','populateExpenseElements','renderAccountBadges'].forEach(n=>{if(typeof window[n]==='function')guard(()=>window[n]())});};
+function restoreItem(t){
+ if(t.kind==='tx'){const r={...t.data};if(typeof r.id==='number'||/^\d+$/.test(String(r.id)))r.id=Date.now();else guard(()=>{LS.setItem('fintrack_deleted_expense_ids_v1',JSON.stringify(getDeletedExpenseIds().filter(x=>x!==String(r.id))))});expenseRecords.push(r);saveExpenseStorage();}
+ else if(t.kind==='debt'){const r={...t.data};if(debtRecords.some(x=>String(x.id)===String(r.id)))r.id=Date.now();debtRecords.push(r);saveDebtStorage();}
+ else if(t.kind==='account'){if(!accountsList.some(a=>a.name===t.data.name))accountsList.push(t.data);saveExpenseStorage();}
+ jset('ft_trash_v1',trash().filter(x=>x.id!==t.id));rerender();notify('Restored');}
+function wrapDelete(name,kind,find,present,label){const orig=window[name];if(typeof orig!=='function')return;
+ window[name]=function(id){const rec=find(id);if(rec)ftSnap('Before delete',false);const out=orig.apply(this,arguments);
+  if(rec&&!present(id)){const t={id:'t'+Date.now().toString(36),kind,data:JSON.parse(JSON.stringify(rec)),label:label(rec),ts:Date.now()};const l=trash();l.unshift(t);jset('ft_trash_v1',l.slice(0,80));undoBar(kind==='tx'?'Transaction deleted':'Entry deleted',()=>restoreItem(t));}
+  return out;};}
+wrapDelete('deleteExpense','tx',id=>expenseRecords.find(r=>String(r.id)===String(id)),id=>expenseRecords.some(r=>String(r.id)===String(id)),r=>`${r.type} · ${r.category||''} · ${inr(r.amount)} · ${r.date||''}`);
+wrapDelete('deleteDebtEntry','debt',id=>debtRecords.find(r=>String(r.id)===String(id)),id=>debtRecords.some(r=>String(r.id)===String(id)),r=>`Loan · ${r.metric||r.category||''} · ${inr(r.balance)}`);
+
+/* ---------- edit trail ---------- */
+window.ftNoteEdit=function(rec){guard(()=>{const l=jget('ft_edit_log_v1',[]);l.unshift({ts:Date.now(),old:JSON.parse(JSON.stringify(rec))});jset('ft_edit_log_v1',l.slice(0,100));});};
+
+/* ---------- entry validation ---------- */
+const validDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T12:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===s};
+let lastSig='',lastT=0;
+const _gs=window.ftGuardSubmit;
+window.ftGuardSubmit=function(editId,type,account,toAccount,amount){
+ const date=$('expDate')?$('expDate').value:'';
+ const cat=type==='Transfer'?'Transfer':($('expCategory')?$('expCategory').value:'');
+ const bad=m=>{alert(m);return false};
+ if(!['Expense','Income','Transfer'].includes(type))return bad('Choose Expense, Income or Transfer.');
+ if(!Number.isFinite(amount)||amount<=0)return bad('Enter an amount greater than zero.');
+ if(amount>100000000)return bad('That amount is above ₹10,00,00,000, which is almost certainly a typing mistake. Please check it.');
+ if(!validDate(date))return bad('Choose a valid date.');
+ const t=today(),dd=(new Date(date+'T12:00:00Z')-new Date(t+'T12:00:00Z'))/864e5;
+ if(+date.slice(0,4)<2000)return bad('That date is too old. Please check the year.');
+ if(dd>366)return bad('That date is more than a year in the future. Please check it.');
+ const accOk=n=>accountsList.some(a=>a.name===n);
+ if(type==='Transfer'){if(!accOk(account)||!accOk(toAccount))return bad('Choose both accounts for the transfer.');}
+ else{if(!accOk(account))return bad('Choose an account. If you have none, add one first.');if(!cat)return bad('Choose a category.');}
+ const sig=[type,date,amount,cat,account,toAccount||''].join('|');
+ if(!editId&&sig===lastSig&&Date.now()-lastT<2000)return false; // double tap
+ const dup=expenseRecords.find(r=>String(r.id)!==String(editId)&&r.type===type&&r.date===date&&Number(r.amount)===amount&&(r.category||'')===cat&&r.account===account&&(r.toAccount||'')===(toAccount||''));
+ const notes=[];
+ if(dup)notes.push('An identical entry already exists (same date, amount, category and account). Saving would create a duplicate.');
+ if(dd>0)notes.push('This entry is dated in the future ('+date+') but will count towards today\'s balances.');
+ else if(dd<-730)notes.push('This entry is more than 2 years old ('+date+').');
+ if(amount>=100000)notes.push('Large amount: '+inr(amount)+'.');
+ if(notes.length&&!confirm(notes.join('\n\n')+'\n\nSave anyway?'))return false;
+ const ok=_gs?_gs.apply(this,arguments):true;
+ if(ok){lastSig=sig;lastT=Date.now();ftSnap('Before saving entry',false);}
+ return ok;};
+
+/* ---------- debts, accounts, categories ---------- */
+const _hd=window.handleDebtSubmission;
+if(typeof _hd==='function')window.handleDebtSubmission=function(e){
+ const g=id=>$(id)?$(id).value:'';const metric=g('fMetric').trim(),bal=g('fBalance'),emi=g('fEmi'),rate=g('fRate'),ml=g('fMonthsLeft');
+ const stop=m=>{e&&e.preventDefault&&e.preventDefault();alert(m);return false};
+ if(!metric)return stop('Enter a name for this loan.');
+ const nb=bal===''?0:Number(bal),ne=emi===''?0:Number(emi),nr=rate===''?0:Number(rate);
+ if(!Number.isFinite(nb)||nb<0)return stop('Outstanding balance cannot be negative.');
+ if(!Number.isFinite(ne)||ne<0)return stop('EMI cannot be negative.');
+ if(nb>1e9||ne>1e8)return stop('That amount looks too large. Please check it.');
+ if(!Number.isFinite(nr)||nr<0||nr>100)return stop('Interest rate must be between 0 and 100.');
+ if(ml!==''&&(!(Number(ml)>=0)||Number(ml)>1200))return stop('Months left must be between 0 and 1200.');
+ if(ne>0&&nb>0&&ne>nb&&!confirm('The EMI ('+inr(ne)+') is larger than the outstanding balance ('+inr(nb)+'). Is that right?')){e.preventDefault();return false}
+ const editId=g('editEntryId'),m=g('fMonth');
+ if(!editId&&debtRecords.some(r=>String(r.metric||'').toLowerCase()===metric.toLowerCase()&&r.month===m)&&!confirm('"'+metric+'" already has an entry for '+m+'. Saving will overwrite it. Continue?')){e.preventDefault();return false}
+ ftSnap('Before loan change',false);
+ return _hd.apply(this,arguments);};
+const _na=window.handleNewAccount;
+if(typeof _na==='function')window.handleNewAccount=function(e){
+ const n=$('newAccountName')?$('newAccountName').value.trim():'',v=$('newAccountInitial')?$('newAccountInitial').value:'';
+ const stop=m=>{e&&e.preventDefault&&e.preventDefault();alert(m);return false};
+ if(n&&n.length>40)return stop('Account name is too long (40 characters max).');
+ if(v!==''&&!Number.isFinite(Number(v)))return stop('Opening balance must be a number.');
+ if(Math.abs(Number(v)||0)>1e9)return stop('That opening balance looks too large. Please check it.');
+ if(n&&accountsList.some(a=>a.name.toLowerCase()===n.toLowerCase())){return stop('An account called "'+n+'" already exists.');}
+ if(Number(v)<0&&!confirm('Opening balance is negative ('+inr(Number(v))+'). Balances should not go below zero. Continue?')){e.preventDefault();return false}
+ return _na.apply(this,arguments);};
+const _da=window.deleteAccount;
+if(typeof _da==='function')window.deleteAccount=function(name){
+ const used=expenseRecords.filter(r=>r.account===name||r.toAccount===name).length;
+ if(used){alert('"'+name+'" has '+used+' transaction'+(used>1?'s':'')+'. Deleting it would remove that money from every balance.\n\nMove or edit those transactions first (or transfer the balance to another account).');return;}
+ const acc=accountsList.find(a=>a.name===name);
+ if(acc&&Number(acc.initialBalance)&&!confirm('"'+name+'" has an opening balance of '+inr(acc.initialBalance)+'. Deleting it removes that amount from your total. Continue?'))return;
+ ftSnap('Before deleting account',true);const n=accountsList.length;const out=_da.apply(this,arguments);
+ if(acc&&accountsList.length<n){const t={id:'t'+Date.now().toString(36),kind:'account',data:JSON.parse(JSON.stringify(acc)),label:'Account · '+name,ts:Date.now()};const l=trash();l.unshift(t);jset('ft_trash_v1',l.slice(0,80));undoBar('Account deleted',()=>restoreItem(t));}
+ return out;};
+const _dc=window.deleteExpenseCategory;
+if(typeof _dc==='function')window.deleteExpenseCategory=function(cat){
+ const n=expenseRecords.filter(r=>r.category===cat).length;
+ if(n&&!confirm('"'+cat+'" is used by '+n+' transaction'+(n>1?'s':'')+'. They keep their data but will show a category that no longer exists in the list. Continue?'))return;
+ return _dc.apply(this,arguments);};
+
+/* ---------- import safety ---------- */
+const _imp=window.importJSONContent;
+if(typeof _imp==='function')window.importJSONContent=function(js,mode,options){options=options||{};
+ let data;try{data=typeof js==='string'?JSON.parse(js):js}catch(e){throw new Error('This file is not valid JSON, so nothing was changed.')}
+ if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Unsupported backup format. Nothing was changed.');
+ if(mode==='replace'&&!Array.isArray(data.expenseRecords))throw new Error('This file has no transactions list, so it is not a FinTrack backup. Nothing was changed.');
+ let dropped=0;
+ if(Array.isArray(data.expenseRecords))data.expenseRecords=data.expenseRecords.filter(r=>{if(!r||typeof r!=='object'||r.id==null){dropped++;return false}const n=Number(r.amount);if(!Number.isFinite(n)){dropped++;return false}r.amount=n;return true});
+ if(Array.isArray(data.debtRecords))data.debtRecords=data.debtRecords.filter(r=>{if(!r||typeof r!=='object'||r.id==null){dropped++;return false}return true});
+ ftSnap('Before import ('+(mode||'append')+')',!options.quiet);
+ const out=_imp.call(this,data,mode,options);
+ if(dropped&&!options.quiet)setTimeout(()=>alert(dropped+' damaged entr'+(dropped>1?'ies':'y')+' in the file could not be read and were skipped.'),500);
+ return out;};
+
+/* ---------- cloud push protection + daily cloud restore point ---------- */
+window.__ftForcePush=false;
+const _pn=window.pushAllDataToCloudNow;
+async function cloudDailySnap(uid){if(!uid||typeof firestoreDB==='undefined'||!firestoreDB)return;const day=today();
+ if(LS.getItem('ft_cloud_snap_day')===day||LS.getItem('ft_cloud_snap_try')===day)return;LS.setItem('ft_cloud_snap_try',day);
+ const col=firestoreDB.collection('users').doc(uid).collection('portfolio');const cur=await col.doc('main').get();
+ if(cur.exists&&Array.isArray(cur.data().expenseRecords)&&cur.data().expenseRecords.length){await col.doc('snap_'+day).set({...cur.data(),_snapAt:new Date().toISOString()});LS.setItem('ft_cloud_snap_day',day);
+  for(let k=11;k<=14;k++){const id='snap_'+new Date(Date.now()-k*864e5).toLocaleDateString('en-CA');col.doc(id).delete().catch(()=>{});}}}
+if(typeof _pn==='function')window.pushAllDataToCloudNow=async function(uid,options){
+ const known=jget('ft_cloud_counts',null),n=expenseRecords.length,d=debtRecords.length;
+ const signed=typeof firestoreDB!=='undefined'&&firestoreDB&&(uid||(typeof firebaseUser!=='undefined'&&firebaseUser));
+ if(!signed)return _pn.apply(this,arguments);
+ if(!window.__ftForcePush){
+  const drop=(known&&known.tx>=10&&n<known.tx*0.5)||(n===0&&d===0&&(!known||known.tx>0));
+  if(drop){jset('ft_push_blocked',{ts:Date.now(),known:known?known.tx:0,n});
+   banner('push','err','<b>Cloud sync paused to protect your data.</b> This device has '+n+' transactions but the cloud copy had '+(known?known.tx:'more')+'. Nothing was overwritten.','Review',()=>window.ftOpenSafety());return false;}}
+ guard(()=>cloudDailySnap(uid||(firebaseUser&&firebaseUser.uid)).catch(()=>{}));
+ const ok=await _pn.apply(this,arguments);
+ if(ok){jset('ft_cloud_counts',{tx:n,debt:d,ts:Date.now()});LS.removeItem('ft_push_blocked');const b=$('fgb_push');if(b)b.remove();}
+ return ok;};
+
+/* ---------- Data safety screen ---------- */
+async function render(){const r=$('ftSafe');if(!r)return;
+ const snaps=await snapList().catch(()=>[]),tr=trash(),ed=jget('ft_edit_log_v1',[]),blk=jget('ft_push_blocked',null),cc=jget('ft_cloud_counts',null);
+ const sig=(typeof firebaseUser!=='undefined'&&firebaseUser)?firebaseUser.email:'';
+ r.innerHTML=`<div class="sf"><h2>Data safety<button class="x" data-a="close" aria-label="Close">✕</button></h2>
+ <p style="font-size:12px;color:#94a3b8;margin:4px 0 12px">Every risky change takes a restore point first. Deleted items stay recoverable.</p>
+ ${blk?`<div class="c" style="border-color:#fb7185;background:rgba(244,63,94,.12)"><b class="bad">Cloud sync is paused.</b><br>This device has ${blk.n} transactions; the cloud had ${blk.known}. Pull the cloud data into this device first. Only overwrite the cloud if you really deleted that data on purpose.
+ <div class="g" style="margin-top:8px"><button class="b" data-a="pull">Pull cloud data here</button><button class="b d" data-a="force">Overwrite cloud…</button></div></div>`:''}
+ <h4>Status</h4><div class="c">Transactions <b>${expenseRecords.length}</b> · Loans <b>${debtRecords.length}</b> · Accounts <b>${accountsList.length}</b><br>
+ Restore points on this phone: <b>${snaps.length}</b>${snaps[0]?` (latest ${fdt(snaps[0].ts)})`:''}<br>
+ Cloud: ${sig?`<span class="ok">signed in as ${esc(sig)}</span>${cc?`, last confirmed ${cc.tx} transactions at ${fdt(cc.ts)}`:''}`:'<span class="bad">not signed in — data is only on this phone</span>'}<br>
+ Phone storage protected from clean-up: ${LS.getItem('ft_persisted')==='1'?'<span class="ok">yes</span>':'<span class="bad">not guaranteed — keep backups</span>'}</div>
+ <div class="g" style="margin-top:10px"><button class="b" data-a="snap">Take restore point now</button><button class="b" data-a="dl">Download backup</button><button class="b" data-a="bal">Balance check</button><button class="b" data-a="rec">Data recovery</button></div>
+ <h4>Restore points on this phone</h4><div class="c">${snaps.length?snaps.map(s=>`<div class="r"><span>${fdt(s.ts)}<small>${esc(s.reason)} · ${s.tx} transactions, ${s.debt} loans</small></span><span><button class="b" data-a="rs" data-i="${s.id}">Restore</button></span></div>`).join(''):'None yet. One is taken automatically every day and before risky changes.'}</div>
+ <h4>Recently deleted</h4><div class="c">${tr.length?tr.slice(0,30).map(t=>`<div class="r"><span>${esc(t.label)}<small>deleted ${fdt(t.ts)}</small></span><button class="b" data-a="rt" data-i="${t.id}">Restore</button></div>`).join(''):'Nothing deleted recently.'}</div>
+ <h4>Recent edits (previous values)</h4><div class="c">${ed.length?ed.slice(0,20).map((e,i)=>`<div class="r"><span>${esc(e.old.category||e.old.type)} · was ${inr(e.old.amount)} on ${esc(e.old.date)}<small>edited ${fdt(e.ts)} · ${esc(e.old.account||'')}</small></span><button class="b" data-a="re" data-i="${i}">Put back</button></div>`).join(''):'No edits recorded yet.'}</div>
+ <h4>Cloud restore points</h4><div class="c" id="fgCloud">${sig?'<button class="b" data-a="cl">Load cloud restore points</button>':'Sign in to use cloud restore points.'}</div></div>`;}
+window.ftOpenSafety=function(){let r=$('ftSafe');if(!r){r=document.createElement('div');r.id='ftSafe';r.setAttribute('role','dialog');document.body.appendChild(r);
+ r.addEventListener('click',onClick);}r.classList.add('on');render();};
+async function onClick(e){const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,r=$('ftSafe');
+ if(a==='close'){r.classList.remove('on');return}
+ if(a==='snap'){await ftSnap('Manual',true);notify('Restore point saved');return render()}
+ if(a==='dl')return guard(()=>exportJSONBackup());
+ if(a==='bal'){r.classList.remove('on');return guard(()=>ftOpenBalanceAudit())}
+ if(a==='rec'){r.classList.remove('on');return guard(()=>ftOpenRecovery())}
+ if(a==='rs'){const s=(await snapList()).find(x=>String(x.id)===b.dataset.i);if(!s)return;
+  if(!confirm('Replace ALL current data with the restore point from '+fdt(s.ts)+' ('+s.tx+' transactions)?\n\nYour current data is saved as a new restore point first.'))return;
+  await ftSnap('Before restoring '+fdt(s.ts),true);window.__ftForcePush=true;try{window.importJSONContent(s.json,'replace',{quiet:true});notify('Restored');}catch(x){alert('Restore failed: '+x.message)}
+  setTimeout(()=>{window.__ftForcePush=false},4000);rerender();return render()}
+ if(a==='rt'){const t=trash().find(x=>x.id===b.dataset.i);if(t)restoreItem(t);return render()}
+ if(a==='re'){const e0=jget('ft_edit_log_v1',[])[Number(b.dataset.i)];if(!e0)return;const i=expenseRecords.findIndex(x=>String(x.id)===String(e0.old.id));
+  if(i<0)return alert('That transaction no longer exists. Use Recently deleted instead.');
+  if(!confirm('Put back the previous values (amount '+inr(e0.old.amount)+', '+e0.old.date+')?'))return;
+  if(typeof ftGuardSubmit==='function'){}
+  ftSnap('Before reverting edit',true);window.ftNoteEdit(expenseRecords[i]);expenseRecords[i]={...e0.old};saveExpenseStorage();rerender();notify('Previous values restored');return render()}
+ if(a==='pull'){try{const ok=await syncWithCloudDatabase(firebaseUser.uid);notify(ok?'Cloud data merged into this device':'Could not reach the cloud')}catch(x){alert(x.message)}return render()}
+ if(a==='force'){if((prompt('This replaces the cloud copy with this device\'s data.\nType OVERWRITE to continue.')||'').trim()!=='OVERWRITE')return;
+  await ftSnap('Before overwriting cloud',true);window.__ftForcePush=true;const ok=await pushAllDataToCloud();window.__ftForcePush=false;notify(ok?'Cloud overwritten':'Cloud write failed');return render()}
+ if(a==='cl'){const box=$('fgCloud');box.textContent='Loading…';try{const q=await firestoreDB.collection('users').doc(firebaseUser.uid).collection('portfolio').get();
+  const docs=q.docs.filter(d=>/^snap_/.test(d.id)).sort((x,y)=>y.id.localeCompare(x.id));
+  window.__fgCloud=docs;box.innerHTML=docs.length?docs.map((d,i)=>`<div class="r"><span>${esc(d.id.slice(5))}<small>${(d.data().expenseRecords||[]).length} transactions</small></span><button class="b" data-a="cr" data-i="${i}">Restore</button></div>`).join(''):'No cloud restore points yet. One is saved each day you sync.'}catch(x){box.textContent='Could not load (cloud permissions may block extra documents): '+x.message}return}
+ if(a==='cr'){const d=window.__fgCloud[Number(b.dataset.i)];if(!d)return;if(!confirm('Replace ALL data on this device with the cloud copy from '+d.id.slice(5)+'? Your current data is saved as a restore point first.'))return;
+  await ftSnap('Before cloud restore',true);window.__ftForcePush=true;try{window.importJSONContent(d.data(),'replace',{quiet:true});notify('Restored from cloud copy')}catch(x){alert(x.message)}setTimeout(()=>{window.__ftForcePush=false},4000);rerender();return render()}}
+
+/* ---------- start-up checks ---------- */
+setTimeout(()=>guard(async()=>{
+ const snaps=await snapList().catch(()=>[]);
+ if(!expenseRecords.length&&!debtRecords.length){const best=snaps.find(s=>s.tx>0);
+  if(best)banner('empty','err','<b>Your data looks empty.</b> A restore point from '+fdt(best.ts)+' has '+best.tx+' transactions.','Open',()=>window.ftOpenSafety(),true);}
+ else{ftSnap('Daily automatic',false);}
+ if(jget('ft_push_blocked',null))banner('push','err','<b>Cloud sync is paused</b> to protect your data.','Review',()=>window.ftOpenSafety());
+}),3500);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')ftSnap('Auto',false)});
 })();
 </script>
 </body></html>
