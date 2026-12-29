@@ -267,7 +267,7 @@
 .ft-expense-share{font-size:10px;color:#a5b4fc;text-align:right;font-variant-numeric:tabular-nums}
 .ft-expense-amount{font-size:10px;color:#e2e8f0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:480px){
- .ft-bottom-nav{left:4px!important;right:4px!important;padding-left:2px!important;padding-right:2px!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:0!important}.ft-nav-btn{font-size:7px!important;gap:3px!important;padding-left:0!important;padding-right:0!important;min-height:43px!important}.ft-nav-btn span{font-size:7px!important;letter-spacing:-.04em!important}.ft-nav-btn i{font-size:13px!important}.ft-nav-plus{width:39px!important;height:39px!important;margin-top:-12px!important;font-size:19px!important}
+ .ft-bottom-nav{left:4px!important;right:4px!important;padding-left:2px!important;padding-right:2px!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:0!important}.ft-nav-btn{font-size:7px!important;gap:3px!important;padding-left:0!important;padding-right:0!important;min-height:43px!important}.ft-nav-btn span{font-size:7px!important;letter-spacing:-.04em!important}.ft-nav-btn i{font-size:13px!important}.ft-nav-plus{width:39px!important;height:39px!important;margin-top:-12px!important;font-size:19px!important}
  #hubViewContainer{padding-bottom:0!important}
  #ftRedesignHome{gap:.32rem!important;padding-bottom:.05rem!important}
  #ftRedesignHome.space-y-4>*+*{margin-top:.32rem!important}
@@ -349,7 +349,7 @@ body.ft-light .text-white,body.ft-light .text-slate-100,body.ft-light .text-slat
 body.ft-light .text-slate-400,body.ft-light .text-slate-500{color:#64748b!important}
 body.ft-light input,body.ft-light select,body.ft-light textarea{background:#fff!important;color:#111827!important;border-color:#cbd5e1!important}
 .ft-home-card{background:var(--ft-card);border:1px solid var(--ft-border);border-radius:26px;box-shadow:0 14px 36px rgba(20,30,70,.18)}
-.ft-bottom-nav{position:fixed;bottom:8px;left:14px;right:14px;z-index:40;max-width:520px;margin:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;background:rgba(7,12,30,.94);border:1px solid var(--ft-border);border-radius:28px;backdrop-filter:blur(22px);box-shadow:0 10px 36px #0005}
+.ft-bottom-nav{position:fixed;bottom:8px;left:14px;right:14px;z-index:40;max-width:520px;margin:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end;background:rgba(7,12,30,.94);border:1px solid var(--ft-border);border-radius:28px;backdrop-filter:blur(22px);box-shadow:0 10px 36px #0005}
 body.ft-light .ft-bottom-nav{background:rgba(255,255,255,.95)}
 .ft-nav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;color:#8b95ab;font-size:9px;font-weight:700;min-width:0;padding-left:0;padding-right:0}.ft-nav-btn span{white-space:nowrap;letter-spacing:-.02em}.ft-nav-btn i{font-size:16px}
 .ft-nav-btn.active{color:#a78bfa}.ft-nav-btn i{font-size:18px}.ft-nav-plus{width:54px;height:54px;margin-top:-21px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#5b21b6);border:2px solid #c4b5fd;color:white;font-size:24px;box-shadow:0 0 24px #8b5cf677}
@@ -1015,7 +1015,8 @@ body.ft-light #ftProfilePage .ft-profile-back{color:#334155;background:#f8fafc}
         <button type="button" id="ftRefreshBtn" onclick="ftRefreshApp()" aria-label="Refresh app" title="Refresh" style="width:32px;height:32px;flex-shrink:0" class="rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] flex items-center justify-center text-slate-300 hover:text-white transition active:scale-95 cursor-pointer">
           <i class="fa-solid fa-rotate-right text-xs" id="ftRefreshIcon"></i>
         </button>
-        <button type="button" onclick="openAuthModal()" id="cloudStatusBtn" class="px-2.5 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-[10px] font-bold text-slate-300 hover:text-white transition flex items-center gap-1.5 cursor-pointer" title="Cloud Sync">
+        <button type="button" id="ftAvatarBtn" aria-label="Profile" title="Profile"><i class="fa-solid fa-user" style="font-size:13px"></i><span id="ftAvatarDot"></span></button>
+        <button type="button" onclick="openAuthModal()" id="cloudStatusBtn" style="display:none" class="px-2.5 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-[10px] font-bold text-slate-300 hover:text-white transition flex items-center gap-1.5 cursor-pointer" title="Cloud Sync">
           <i class="fa-solid fa-cloud text-slate-500" id="cloudStatusIcon"></i>
           <span id="cloudStatusLabel">Offline</span>
         </button>
@@ -6561,7 +6562,6 @@ body { overscroll-behavior-y: none !important; }
  <button type="button" class="ft-nav-btn" id="ftNavPlus" onclick="ftToggleQuickActions()" aria-label="Quick actions"><span class="ft-nav-plus flex items-center justify-center"><i class="fa-solid fa-plus"></i></span></button>
  <button type="button" class="ft-nav-btn" id="ftNavEmi" onclick="navigateToModule('debt')"><i class="fa-solid fa-scale-balanced"></i><span>Loans</span></button>
  <button type="button" class="ft-nav-btn" id="ftNavInsights" onclick="openBudgetInsights()"><i class="fa-solid fa-chart-line"></i><span>Insights</span></button>
- <button type="button" class="ft-nav-btn" id="ftNavProfile" onclick="openFinTrackProfile()"><i class="fa-solid fa-user"></i><span>You</span></button>
 </nav>
 <script id="fintrack-redesign-functions">
 let ftExpensePieChart = null;
@@ -6621,6 +6621,7 @@ function ftOpenPersonalDetails(){
  const email=user?.email||'Not connected';
  ftProfileShell(`<div class="flex items-center justify-between gap-3 mb-3"><button type="button" onclick="openFinTrackProfile()" class="ft-profile-back"><i class="fa-solid fa-arrow-left"></i> Your Profile</button><span class="text-[10px] text-slate-400">Personal details</span></div>
  <div class="ft-profile-panel p-4"><div class="flex items-center gap-3 mb-4"><span class="ft-profile-icon !w-11 !h-11 !rounded-full"><i class="fa-solid fa-user"></i></span><div class="min-w-0"><h3 class="font-black text-base">Personal information</h3><p class="ft-profile-sub break-all">${ftProfileEscape(email)}</p></div></div>
+ ${typeof ftPhotoBlockHtml==='function'?ftPhotoBlockHtml():''}
  <form id="ftPersonalDetailsForm" class="space-y-3" onsubmit="ftSavePersonalDetails(event)">
  <label class="block text-xs font-semibold">Name<input id="ftProfileName" name="name" maxlength="80" autocomplete="name" value="${ftProfileEscape(profile.name||user?.displayName||'')}" class="ft-profile-input" placeholder="Enter your name"></label>
  <label class="block text-xs font-semibold">Age<input id="ftProfileAge" name="age" type="number" min="1" max="120" inputmode="numeric" value="${ftProfileEscape(profile.age||'')}" class="ft-profile-input" placeholder="Enter your age"></label>
@@ -6685,7 +6686,7 @@ function openFinTrackProfile(){
  const user=(()=>{try{return window.firebase?.auth?.().currentUser||firebaseUser||null}catch(_){return firebaseUser||null}})();
  const email=user?.email||'Not signed in';
  const profile=ftLoadPersonalProfile(),displayName=profile.name||user?.displayName||'Your Profile';
- const initials=displayName.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'FT';
+ const initials=(typeof ftInitials==='function'?ftInitials(displayName==='Your Profile'?'':displayName):'')||'FT';
  const online=typeof navigator==='undefined'||navigator.onLine!==false;
  const status=online?(cloudSyncInProgress?'Syncing':(user&&firestoreDB?'Connected':'Not connected')):'Offline';
  const statusColor=status==='Connected'?'text-emerald-300 bg-emerald-500/10':status==='Syncing'?'text-amber-300 bg-amber-500/10':'text-slate-300 bg-slate-500/15';
@@ -6694,7 +6695,7 @@ function openFinTrackProfile(){
  const row=(icon,title,sub,action,tone='',extra='')=>`<button type="button" class="ft-profile-row" onclick="${action}"><span class="ft-profile-icon" style="${tone}"><i class="fa-solid ${icon}"></i></span><span class="flex-1 min-w-0"><span class="block font-bold text-[13px]">${title}</span>${sub?`<span class="ft-profile-sub">${sub}</span>`:''}</span>${extra}<i class="fa-solid fa-chevron-right text-slate-500 text-[10px]"></i></button>`;
  ftProfileShell(`<div class="max-w-md mx-auto">
  <button type="button" onclick="ftOpenPersonalDetails()" class="w-full text-left rounded-2xl p-4 border border-white/10 relative overflow-hidden" style="background:radial-gradient(ellipse at 90% 0%,rgba(124,58,237,.35),transparent 55%),linear-gradient(135deg,rgba(15,35,75,.97),rgba(7,15,32,.98))">
-  <div class="flex items-center gap-3"><span class="w-14 h-14 rounded-full flex items-center justify-center text-base font-black text-white shrink-0" style="background:linear-gradient(135deg,#3b82f6,#7c3aed);box-shadow:0 6px 18px #4f46e555">${ftProfileEscape(initials)}</span>
+  <div class="flex items-center gap-3">${typeof ftAvatarHtml==='function'?ftAvatarHtml(initials):'<span class="w-14 h-14 rounded-full flex items-center justify-center text-base font-black text-white shrink-0">'+ftProfileEscape(initials)+'</span>'}
   <span class="flex-1 min-w-0"><b class="block text-base text-white truncate">${ftProfileEscape(displayName)}</b><span class="block text-[11px] text-slate-300 truncate">${ftProfileEscape(email)}</span><span class="inline-flex items-center gap-1 mt-1.5 text-[9px] font-extrabold rounded-full px-2 py-0.5 ${statusColor}"><i class="fa-solid fa-circle text-[5px]"></i>${status}</span></span>
   <span class="text-[10px] text-cyan-300 font-bold shrink-0">Edit <i class="fa-solid fa-chevron-right text-[9px]"></i></span></div>
   <div class="grid grid-cols-4 gap-2 mt-3.5 pt-3 border-t border-white/10 text-center"><div><div class="text-sm font-black font-mono-val text-white">${nTx.toLocaleString('en-IN')}</div><div class="text-[9px] text-slate-400">Transactions</div></div><div><div class="text-sm font-black font-mono-val text-white">${nAcc}</div><div class="text-[9px] text-slate-400">Accounts</div></div><div><div class="text-sm font-black font-mono-val text-white">${nLoan}</div><div class="text-[9px] text-slate-400">Active loans</div></div>${(typeof window.ftScoreStat==='function'?window.ftScoreStat():'')}</div>
@@ -11403,6 +11404,62 @@ window.ftRenderProjection=()=>guard(renderProj);
  }
  document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
  setTimeout(function(){try{ftAuthSyncUI()}catch(e){}},300);
+})();
+</script>
+
+<style id="ft-av-css">
+#ftAvatarBtn{position:relative;width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:0;padding:0;cursor:pointer;background:linear-gradient(135deg,#3b82f6,#7c3aed);color:#fff;font-weight:900;font-size:12px;letter-spacing:.02em;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(79,70,229,.45),0 0 0 2px rgba(255,255,255,.12);transition:transform .15s,box-shadow .2s}
+#ftAvatarBtn:active{transform:scale(.93)}
+#ftAvatarBtn.on{box-shadow:0 3px 12px rgba(79,70,229,.55),0 0 0 2px #a78bfa}
+#ftAvatarBtn img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+#ftAvatarDot{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#64748b;border:2px solid #030712}
+#ftAvatarDot.c{background:#34d399}#ftAvatarDot.s{background:#fbbf24}
+.ft-ph{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.ft-ph .pv{width:76px;height:76px;border-radius:50%;flex:0 0 76px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#fff;background:linear-gradient(135deg,#3b82f6,#7c3aed);box-shadow:0 6px 18px #4f46e555;overflow:hidden}
+.ft-ph .pv img{width:100%;height:100%;object-fit:cover}
+.ft-ph .bs{display:flex;flex-wrap:wrap;gap:8px}
+.ft-ph button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#e2e8f0;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.ft-ph button.d{color:#fda4af;border-color:rgba(244,63,94,.4)}
+.ft-ph-note{font-size:10px;color:#94a3b8;margin:-6px 0 12px}
+</style>
+<script id="ft-avatar">
+/* Header profile avatar (initials or photo) replaces the cloud status pill; profile photo is stored on this device. */
+(function(){
+ 'use strict';
+ var PK='ft_profile_photo_v1';
+ function $(i){return document.getElementById(i)}
+ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function usr(){try{return (window.firebase&&firebase.auth&&firebase.auth().currentUser)||firebaseUser||null}catch(e){return firebaseUser||null}}
+ function photo(){try{return localStorage.getItem(PK)||''}catch(e){return ''}}
+ function nameNow(){var n='';try{n=(ftLoadPersonalProfile().name||'')}catch(e){}var u=usr();if(!n&&u&&u.displayName)n=u.displayName;if(!n&&u&&u.email)n=u.email.split('@')[0].replace(/[._\-+0-9]+/g,' ');return String(n).trim()}
+ window.ftInitials=function(name){var p=String(name==null?nameNow():name).trim().split(/\s+/).filter(Boolean);if(!p.length)return '';if(p.length===1)return p[0].slice(0,2).toUpperCase();return (p[0][0]+p[p.length-1][0]).toUpperCase()};
+ window.ftAvatarHtml=function(initials){var ph=photo();return '<span class="w-14 h-14 rounded-full flex items-center justify-center text-base font-black text-white shrink-0" style="background:linear-gradient(135deg,#3b82f6,#7c3aed);box-shadow:0 6px 18px #4f46e555;overflow:hidden">'+(ph?'<img src="'+ph+'" alt="" style="width:100%;height:100%;object-fit:cover">':esc(initials))+'</span>'};
+ window.ftPhotoBlockHtml=function(){var ph=photo(),ini=window.ftInitials()||'';return '<div class="ft-ph"><div class="pv" id="ftPhPv">'+(ph?'<img src="'+ph+'" alt="Profile photo">':esc(ini||'?'))+'</div><div class="bs"><button type="button" data-ph="pick"><i class="fa-solid fa-image"></i> Choose photo</button><button type="button" data-ph="cam"><i class="fa-solid fa-camera"></i> Take photo</button>'+(ph?'<button type="button" class="d" data-ph="rm"><i class="fa-solid fa-trash"></i> Remove</button>':'')+'</div></div><p class="ft-ph-note">Your photo stays on this device.</p><input type="file" id="ftPhFile" accept="image/*" hidden><input type="file" id="ftPhCam" accept="image/*" capture="user" hidden>'};
+
+ function dot(){var d=$('ftAvatarDot');if(!d)return;var l=$('cloudStatusLabel'),t=l?String(l.textContent||'').toLowerCase():'';d.className=t.indexOf('connected')>=0?'c':(t.indexOf('sync')>=0?'s':'')}
+ function render(){var b=$('ftAvatarBtn');if(!b)return;var ph=photo(),ini=window.ftInitials();
+  b.innerHTML=(ph?'<img src="'+ph+'" alt="">':(ini?esc(ini):'<i class="fa-solid fa-user" style="font-size:13px"></i>'))+'<span id="ftAvatarDot"></span>';
+  b.setAttribute('aria-label','Profile'+(nameNow()?': '+nameNow():''));b.title=nameNow()||'Profile';dot();
+  var pv=$('ftPhPv');if(pv)pv.innerHTML=ph?'<img src="'+ph+'" alt="Profile photo">':esc(ini||'?')}
+ window.ftRenderAvatar=render;
+ ['updateCloudStatusUI','ftSavePersonalProfile'].forEach(function(n){var o=window[n];if(typeof o==='function'&&!o.__av){var w=function(){var r=o.apply(this,arguments);try{render()}catch(e){}return r};w.__av=1;window[n]=w}});
+ (function(){var o=window.updateFinTrackNav;if(typeof o==='function'&&!o.__av){var w=function(a){var r=o.apply(this,arguments);try{var b=$('ftAvatarBtn');if(b)b.classList.toggle('on',String(a||'').toLowerCase()==='profile')}catch(e){}return r};w.__av=1;window.updateFinTrackNav=w}})();
+ /* open profile from the avatar (guarded against the page-level back/refresh handlers) */
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#ftAvatarBtn');if(b){e.preventDefault();try{openFinTrackProfile()}catch(x){}}});
+
+ /* ---- photo handling ---- */
+ function toSquare(file){return new Promise(function(res,rej){var fr=new FileReader();fr.onerror=function(){rej(new Error('Could not read the image'))};fr.onload=function(){var im=new Image();im.onerror=function(){rej(new Error('This file is not a supported image'))};im.onload=function(){
+   var s=Math.min(im.naturalWidth,im.naturalHeight),sx=(im.naturalWidth-s)/2,sy=(im.naturalHeight-s)/2,o=320,c=document.createElement('canvas');c.width=c.height=o;var g=c.getContext('2d');g.fillStyle='#0b1220';g.fillRect(0,0,o,o);g.drawImage(im,sx,sy,s,s,0,0,o,o);
+   try{res(c.toDataURL('image/jpeg',.86))}catch(e){rej(e)}};im.src=fr.result};fr.readAsDataURL(file)})}
+ function setPhoto(file){if(!file)return;if(file.size>25*1024*1024){alert('Please choose a smaller image.');return}
+  toSquare(file).then(function(d){try{localStorage.setItem(PK,d)}catch(e){alert('Not enough storage to save the photo.');return}render();try{notify('Profile photo updated')}catch(e){}refreshDetails()}).catch(function(e){alert(e.message||'Could not use this image')})}
+ function refreshDetails(){var pg=$('ftProfilePage');if(pg&&pg.dataset.view==='details'){var bs=pg.querySelector('.ft-ph .bs');if(bs){var has=!!photo();var rm=bs.querySelector('[data-ph=rm]');if(has&&!rm){var b=document.createElement('button');b.type='button';b.className='d';b.setAttribute('data-ph','rm');b.innerHTML='<i class="fa-solid fa-trash"></i> Remove';bs.appendChild(b)}else if(!has&&rm)rm.remove()}}}
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ph]');if(!b)return;var a=b.getAttribute('data-ph');
+  if(a==='pick'){var f=$('ftPhFile');if(f){f.value='';f.click()}}else if(a==='cam'){var c=$('ftPhCam');if(c){c.value='';c.click()}}
+  else if(a==='rm'){try{localStorage.removeItem(PK)}catch(x){}render();refreshDetails();try{notify('Profile photo removed')}catch(x){}}});
+ document.addEventListener('change',function(e){var t=e.target;if(t&&(t.id==='ftPhFile'||t.id==='ftPhCam')&&t.files&&t.files[0])setPhoto(t.files[0])});
+ var l=$('cloudStatusLabel');if(l&&window.MutationObserver)new MutationObserver(dot).observe(l,{childList:true,characterData:true,subtree:true});
+ setTimeout(render,200);setTimeout(render,1500);window.addEventListener('online',dot);window.addEventListener('offline',dot);
 })();
 </script>
 
