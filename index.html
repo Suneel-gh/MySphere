@@ -2073,7 +2073,7 @@ body { overscroll-behavior-y: none !important; }
         </button>
       </form>
 
-      <div class="mt-3 pt-3 border-t border-white/10 text-center">
+      <div id="authSetupWrap" class="mt-3 pt-3 border-t border-white/10 text-center">
         <button type="button" onclick="openFirebaseConfigModal()" class="w-full py-2 px-3 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-xs font-semibold text-cyan-200 cursor-pointer">
           <i class="fa-solid fa-plug-circle-bolt mr-1"></i> Set Up / Connect Online Sync
         </button>
@@ -3285,6 +3285,7 @@ body { overscroll-behavior-y: none !important; }
           await auth.signInWithEmailAndPassword(email, pass);
         }
         closeAuthModal();
+        try { ftShowLoginSuccess(email, authMode === 'signup'); } catch (_) {}
         // Authentication success does not by itself mean the portfolio has synced.
         // Update the visible state immediately, then let the real Firestore result
         // determine whether the final state is Synced or Sync failed.
@@ -3295,7 +3296,8 @@ body { overscroll-behavior-y: none !important; }
           // with a stale initial null event.
           firebaseUser = signedInUser;
           updateCloudStatusUI(true, signedInUser.email || email, 'Syncing');
-          await syncWithCloudDatabase(signedInUser.uid);
+          const syncedOk = await syncWithCloudDatabase(signedInUser.uid);
+          try { ftLoginSuccessDone(syncedOk !== false); } catch (_) {}
           notify("Authentication complete. Cloud sync result is shown in the status label.");
         } else {
           updateCloudStatusUI(false, '', 'Offline');
@@ -6699,7 +6701,7 @@ function openFinTrackProfile(){
  </button>
  ${ftProfileSection('Account & sync')}
  <div class="ft-profile-panel"><button id="ftProfileSyncButton" type="button" class="ft-profile-row" onclick="manualSyncNow()"><span class="ft-profile-icon" style="color:#38bdf8"><i class="fa-solid fa-arrows-rotate"></i></span><span class="flex-1 min-w-0"><span class="block font-bold text-[13px]">Sync now</span><span class="ft-profile-sub">Back up your records to your cloud account</span></span><i class="fa-solid fa-chevron-right text-slate-500 text-[10px]"></i></button>
- ${row('fa-cloud','Cloud status',ftProfileEscape(status)+' · '+ftProfileEscape(email),'openAuthModal()','color:#34d399')}
+ ${row('fa-cloud','Cloud status',ftProfileEscape(status)+' · '+ftProfileEscape(email),'ftCloudRowAction()','color:#34d399')}
  <div class="px-3.5 py-2 border-t border-white/5"><p id="ftProfileSyncResult" role="status" class="text-[10px] text-slate-400 leading-snug">Automatic sync stays on. Use Sync now for a manual backup. Cloud status opens sign in / sign up.</p></div></div>
  ${ftProfileSection('Preferences')}
  <div class="ft-profile-panel"><button id="ftProfileAIChatToggle" type="button" class="ft-profile-row" onclick="ftToggleAIChatEnabled()"><span class="ft-profile-icon" style="color:#a78bfa"><i class="fa-solid fa-comments"></i></span><span class="flex-1 min-w-0"><span class="block font-bold text-[13px]">FinTrack AI Advisor</span><span class="ft-profile-sub">${aiOn?'Advisor icon is visible':'Advisor icon is hidden. Your data is kept.'}</span></span><span id="ftProfileAIChatState" class="text-[10px] font-extrabold rounded-full px-2.5 py-1 ${aiOn?'text-emerald-300 bg-emerald-500/10':'text-slate-400 bg-slate-500/10'}">${aiOn?'ON':'OFF'}</span></button>
@@ -11303,6 +11305,104 @@ window.ftRenderProjection=()=>guard(renderProj);
   render();r.classList.add('on');r.scrollTop=0};
  document.addEventListener('keydown',function(e){if(e.key==='Escape'){var r=$('ftRecov');if(r)r.classList.remove('on')}});
  window.__ftRecIdMs=idMs;
+})();
+</script>
+
+<style id="ft-acct-css">
+#ftLoginOK{position:fixed;inset:0;z-index:100150;display:none;align-items:center;justify-content:center;background:radial-gradient(120% 70% at 50% 0%,rgba(99,70,229,.45),transparent 60%),rgba(3,7,18,.96);backdrop-filter:blur(8px);color:#fff;text-align:center;padding:24px}
+#ftLoginOK.on{display:flex;animation:lkIn .25s ease-out}
+@keyframes lkIn{from{opacity:0}to{opacity:1}}
+.lk-badge{position:relative;width:132px;height:132px;margin:0 auto 18px}
+.lk-ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(110,231,183,.55);animation:lkPulse 1.8s ease-out infinite}
+.lk-ring.r2{animation-delay:.6s}
+@keyframes lkPulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.lk-badge svg{position:relative;width:132px;height:132px}
+.lk-c{stroke:#34d399;stroke-width:4;fill:rgba(52,211,153,.12);stroke-dasharray:314;stroke-dashoffset:314;animation:lkDraw .7s .1s ease-out forwards}
+.lk-t{stroke:#6ee7b7;stroke-width:7;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:70;stroke-dashoffset:70;animation:lkDraw .45s .7s ease-out forwards}
+@keyframes lkDraw{to{stroke-dashoffset:0}}
+#ftLoginOK h2{font-size:24px;font-weight:900;letter-spacing:-.02em;opacity:0;animation:lkUp .5s .9s ease-out forwards}
+#ftLoginOK .e{margin-top:6px;font-size:13px;color:#c7d2fe;opacity:0;animation:lkUp .5s 1.05s ease-out forwards;word-break:break-all}
+#ftLoginOK .s{margin-top:16px;display:inline-flex;gap:8px;align-items:center;font-size:12px;font-weight:700;color:#a5b4fc;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.07);opacity:0;animation:lkUp .5s 1.2s ease-out forwards}
+#ftLoginOK .s.done{color:#6ee7b7}
+#ftLoginOK .sp{width:12px;height:12px;border-radius:50%;border:2px solid #a5b4fc;border-top-color:transparent;animation:lkSpin .8s linear infinite}
+@keyframes lkSpin{to{transform:rotate(360deg)}}
+@keyframes lkUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#ftCloudAcct{position:fixed;inset:0;z-index:100140;display:none;align-items:flex-end;justify-content:center;background:rgba(2,6,15,.7);backdrop-filter:blur(3px)}
+#ftCloudAcct.on{display:flex}
+#ftCloudAcct .ca-p{width:100%;max-width:480px;max-height:92dvh;overflow-y:auto;background:#0b1220;color:#e2e8f0;border:1px solid rgba(255,255,255,.12);border-bottom:0;border-radius:24px 24px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));animation:lkUp .28s ease-out}
+.ca-h{display:flex;gap:12px;align-items:center}
+.ca-av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;background:linear-gradient(135deg,#3b82f6,#7c3aed);flex:0 0 auto}
+.ca-h b{display:block;font-size:15px}.ca-h span{font-size:12px;color:#94a3b8;word-break:break-all}
+.ca-chip{display:inline-flex;gap:6px;align-items:center;margin-top:5px;font-size:10px;font-weight:800;border-radius:999px;padding:2px 9px;background:rgba(52,211,153,.14);color:#6ee7b7}
+.ca-chip.off{background:rgba(148,163,184,.16);color:#cbd5e1}
+.ca-sec{margin-top:14px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#64748b;font-weight:800}
+.ca-box{margin-top:6px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);border-radius:16px;padding:4px 12px}
+.ca-kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.07);font-size:12px}
+.ca-kv:first-child{border-top:0}.ca-kv span{color:#94a3b8;white-space:nowrap}.ca-kv b{font-weight:600;text-align:right;word-break:break-all}
+.ca-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ca-btn{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#e2e8f0;border-radius:14px;padding:11px;font-size:12px;font-weight:700;cursor:pointer}
+.ca-btn.p{background:linear-gradient(100deg,#7c3aed,#4f46e5);border:0;color:#fff}
+.ca-btn.d{background:rgba(244,63,94,.14);border-color:rgba(244,63,94,.45);color:#fda4af}
+.ca-btn.w{grid-column:1/-1}
+</style>
+<script id="ft-acct">
+/* Cloud account: logged-in confirmation animation, Cloud status screen (details, edit connection, sync, sign out), sign-in page shows setup only when needed. */
+(function(){
+ 'use strict';
+ function $(i){return document.getElementById(i)}
+ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function cfg(){try{return JSON.parse(localStorage.getItem('firebase_web_config')||'null')||{}}catch(e){return {}}}
+ function mask(k){k=String(k||'');return k.length>10?k.slice(0,6)+'••••'+k.slice(-4):(k?'••••':'—')}
+ function user(){try{return firebaseUser||(typeof firebase!=='undefined'&&firebase.auth&&firebase.auth().currentUser)||null}catch(e){return null}}
+
+ /* ---- last successful sync time ---- */
+ (function(){var o=window.pushAllDataToCloudNow;if(typeof o==='function'&&!o.__acct){var w=function(){var p=o.apply(this,arguments);return Promise.resolve(p).then(function(ok){if(ok){try{localStorage.setItem('ft_last_cloud_sync',new Date().toISOString())}catch(e){}}return ok})};w.__acct=1;window.pushAllDataToCloudNow=w}})();
+ function lastSync(){try{var v=localStorage.getItem('ft_last_cloud_sync');if(!v)return 'Not yet';var d=new Date(v);return d.toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return '—'}}
+
+ /* ---- sign-in page: setup button only when needed ---- */
+ window.ftAuthSyncUI=function(){var w=$('authSetupWrap');if(!w)return;var configured=!!cfg().apiKey,signup=(typeof authMode!=='undefined'&&authMode==='signup');w.style.display=(!configured||signup)?'':'none'};
+ ['openAuthModal','setAuthMode'].forEach(function(n){var o=window[n];if(typeof o==='function'&&!o.__acct){var w=function(){var r=o.apply(this,arguments);try{ftAuthSyncUI()}catch(e){}return r};w.__acct=1;window[n]=w}});
+
+ /* ---- login success animation ---- */
+ var hideT=0;
+ window.ftShowLoginSuccess=function(email,signup){
+  var r=$('ftLoginOK');if(!r){r=document.createElement('div');r.id='ftLoginOK';r.setAttribute('role','status');r.addEventListener('click',function(){r.classList.remove('on')});document.body.appendChild(r)}
+  clearTimeout(hideT);
+  r.innerHTML='<div><div class="lk-badge"><span class="lk-ring"></span><span class="lk-ring r2"></span><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="lk-c" cx="60" cy="60" r="50"/><path class="lk-t" d="M38 62 L54 78 L84 44"/></svg></div><h2>'+(signup?'Account created':'You\'re logged in')+'</h2><div class="e">'+esc(email||'')+'</div><div class="s" id="lkS"><span class="sp"></span> Syncing your data…</div></div>';
+  r.classList.add('on');hideT=setTimeout(function(){r.classList.remove('on')},12000)};
+ window.ftLoginSuccessDone=function(ok){var s=$('lkS');if(!s)return;s.className='s done';s.style.opacity=1;s.innerHTML=ok?'<i class="fa-solid fa-circle-check"></i> Synced and up to date':'<i class="fa-solid fa-circle-info"></i> Signed in. Sync will retry';clearTimeout(hideT);hideT=setTimeout(function(){var r=$('ftLoginOK');if(r)r.classList.remove('on')},1700)};
+
+ /* ---- Cloud status screen ---- */
+ function stat(){try{var l=$('cloudStatusLabel');return l?String(l.textContent||'').trim():''}catch(e){return ''}}
+ function render(){
+  var u=user(),c=cfg(),email=(u&&u.email)||'',nm=(u&&u.displayName)||email.split('@')[0]||'Account',ini=(nm.match(/\b\w/g)||['U']).slice(0,2).join('').toUpperCase(),on=navigator.onLine!==false;
+  var st=on?(cloudSyncInProgress?'Syncing':'Connected'):'Offline';
+  var h='<div class="ca-p" role="dialog" aria-modal="true"><div class="ca-h"><div class="ca-av">'+esc(ini)+'</div><div style="flex:1;min-width:0"><b>'+esc(nm)+'</b><span>'+esc(email)+'</span><div><span class="ca-chip'+(st==='Connected'?'':' off')+'" style="color:inherit"><i class="fa-solid fa-circle" style="font-size:6px"></i> '+st+'</span></div></div><button class="ca-btn" data-c="close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>';
+  h+='<div class="ca-sec">Account</div><div class="ca-box"><div class="ca-kv"><span>Signed in as</span><b>'+esc(email||'—')+'</b></div><div class="ca-kv"><span>Last synced</span><b>'+esc(lastSync())+'</b></div><div class="ca-kv"><span>Sync</span><b>Automatic</b></div></div>';
+  h+='<div class="ca-sec">Online sync connection</div><div class="ca-box"><div class="ca-kv"><span>Project ID</span><b>'+esc(c.projectId||'—')+'</b></div><div class="ca-kv"><span>Auth domain</span><b>'+esc(c.authDomain||'—')+'</b></div><div class="ca-kv"><span>App ID</span><b>'+esc(c.appId||'—')+'</b></div><div class="ca-kv"><span>API key</span><b>'+esc(mask(c.apiKey))+'</b></div></div>';
+  h+='<div class="ca-btns"><button class="ca-btn w" data-c="edit"><i class="fa-solid fa-pen"></i> Edit connection details</button><button class="ca-btn p" data-c="sync"><i class="fa-solid fa-arrows-rotate"></i> Sync now</button><button class="ca-btn" data-c="reset"><i class="fa-solid fa-key"></i> Reset password</button><button class="ca-btn d w" data-c="out"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button></div>';
+  h+='<div class="ca-sec" style="text-transform:none;letter-spacing:0;font-weight:500;line-height:1.5">Signing out keeps your data on this device. It stops syncing until you sign in again. Edited connection details are applied after the app reloads.</div></div>';
+  $('ftCloudAcct').innerHTML=h}
+ window.ftOpenCloudAccount=function(){
+  if(!user()){openAuthModal();return}
+  var r=$('ftCloudAcct');if(!r){r=document.createElement('div');r.id='ftCloudAcct';r.addEventListener('click',onClick);document.body.appendChild(r)}
+  render();r.classList.add('on')};
+ window.ftCloudRowAction=function(){window.ftOpenCloudAccount()};
+ function close(){var r=$('ftCloudAcct');if(r)r.classList.remove('on')}
+ function onClick(e){
+  var r=$('ftCloudAcct');if(e.target===r){close();return}
+  var b=e.target.closest&&e.target.closest('[data-c]');if(!b)return;var a=b.getAttribute('data-c');
+  if(a==='close')close();
+  else if(a==='edit'){close();try{openFirebaseConfigModal()}catch(x){}}
+  else if(a==='sync'){b.disabled=true;b.innerHTML='<i class="fa-solid fa-arrows-rotate fa-spin"></i> Syncing…';
+   Promise.resolve(syncWithCloudDatabase(user().uid)).then(function(ok){notify(ok?'Synced':'Sync did not complete');render()}).catch(function(){notify('Sync did not complete');render()})}
+  else if(a==='reset'){var u=user();if(!u||!u.email)return;if(!confirm('Send a password reset link to '+u.email+'?'))return;
+   firebase.auth().sendPasswordResetEmail(u.email).then(function(){notify('Reset link sent to '+u.email)}).catch(function(x){alert((x&&x.message)||'Could not send the reset email.')})}
+  else if(a==='out'){if(!confirm('Sign out of the cloud account on this device? Your data stays on this device.'))return;
+   firebaseUser=null;Promise.resolve(firebase.auth().signOut()).catch(function(){}).then(function(){firebaseUser=null;try{updateCloudStatusUI(false,'','Offline')}catch(x){}close();notify('Signed out');try{openFinTrackProfile()}catch(x){}})}
+ }
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+ setTimeout(function(){try{ftAuthSyncUI()}catch(e){}},300);
 })();
 </script>
 
