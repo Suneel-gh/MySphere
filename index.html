@@ -6677,7 +6677,8 @@ function openFinTrackProfile(){
  <div class="ft-profile-panel"><button id="ftProfileAIChatToggle" type="button" class="ft-profile-row" onclick="ftToggleAIChatEnabled()"><span class="ft-profile-icon" style="color:#a78bfa"><i class="fa-solid fa-comments"></i></span><span class="flex-1 min-w-0"><span class="block font-bold text-[13px]">FinTrack AI Advisor</span><span class="ft-profile-sub">${aiOn?'Advisor icon is visible':'Advisor icon is hidden. Your data is kept.'}</span></span><span id="ftProfileAIChatState" class="text-[10px] font-extrabold rounded-full px-2.5 py-1 ${aiOn?'text-emerald-300 bg-emerald-500/10':'text-slate-400 bg-slate-500/10'}">${aiOn?'ON':'OFF'}</span></button>
  ${row('fa-gear','App preferences','Theme and app configuration','openUnifiedSettings()','color:#a78bfa')}
  ${row('fa-envelope','Financial intelligence emails','Daily, weekly, mid-month and monthly reports','ftOpenEmailReportSettings()','color:#fbbf24')}
- ${row('fa-scale-balanced','Balance check','Find negative balances and entries that may be wrong','ftOpenBalanceAudit()','color:#f87171')}</div>
+ ${row('fa-scale-balanced','Balance check','Find negative balances and entries that may be wrong','ftOpenBalanceAudit()','color:#f87171')}
+ ${row('fa-life-ring','Data recovery','Find extra or wrong entries and compare with a backup','ftOpenRecovery()','color:#38bdf8')}</div>
  ${ftRenderTimezoneSetting().replace('ft-profile-panel mb-3 p-3','ft-profile-panel p-3 mt-2.5')}
  ${ftProfileSection('Help')}
  <div class="ft-profile-panel">${row('fa-circle-info','About me · App guide','What each tab does and how to use it','ftOpenAboutFinTrack()','color:#22d3ee')}
@@ -11078,7 +11079,7 @@ window.ftRenderProjection=()=>guard(renderProj);
  var lastReport='';
  function render(){
   var A=analyse();window.__baFlags=A.flags;var neg=A.accs.filter(function(a){return a.bal<-EPS}),rep=[];
-  var h='<div class="ba-w"><div class="ba-top"><h2>Balance check</h2><button type="button" class="ba-btn" id="baCopy">Copy report</button><button type="button" class="ba-x" id="baClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>';
+  var h='<div class="ba-w"><div class="ba-top"><h2>Balance check</h2><button type="button" class="ba-btn" id="baRec">Recovery</button><button type="button" class="ba-btn" id="baCopy">Copy report</button><button type="button" class="ba-x" id="baClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>';
   h+='<div class="ba-card"><div class="ba-sub">Overall balance</div><div class="ba-big '+(A.total<-EPS?'ba-neg':'ba-pos')+'">'+money(A.total)+'</div><div class="ba-sub">Calculated as opening balances + income − expenses ± transfers across '+A.accs.length+' account'+(A.accs.length===1?'':'s')+', counting every entry up to its date, including future-dated ones.</div>';
   h+=A.accs.map(function(a){return '<div class="ba-acc"><span>'+esc(a.name)+'<span class="ba-m"> · opening '+money(a.start)+'</span></span><b class="'+(a.bal<-EPS?'ba-neg':'')+'">'+money(a.bal)+'</b></div>'}).join('')+'</div>';
   rep.push('Overall balance: '+money(A.total));A.accs.forEach(function(a){rep.push('- '+a.name+': '+money(a.bal)+' (opening '+money(a.start)+')')});
@@ -11113,7 +11114,7 @@ window.ftRenderProjection=()=>guard(renderProj);
  window.ftOpenBalanceAudit=function(){
   var root=$('ftBalAudit');if(!root){root=document.createElement('div');root.id='ftBalAudit';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');
    root.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('button');if(!t)return;
-    if(t.id==='baClose')root.classList.remove('on');
+    if(t.id==='baClose')root.classList.remove('on');else if(t.id==='baRec'){root.classList.remove('on');try{ftOpenRecovery()}catch(x){}}
     else if(t.id==='baCopy'){try{navigator.clipboard.writeText(lastReport);t.textContent='Copied'}catch(x){t.textContent='Copy failed'}}
     else if(t.classList.contains('ba-edit')){var id=t.getAttribute('data-id');root.classList.remove('on');try{['liquidAccountsModal','ftProfilePage'].forEach(function(m){var el=$(m);if(el&&el.style&&el.style.display==='block')hideModal(m)})}catch(x){}setTimeout(function(){try{editExpense(id)}catch(x){alert('Could not open this entry.')}},60)}});
    document.body.appendChild(root)}
@@ -11122,6 +11123,158 @@ window.ftRenderProjection=()=>guard(renderProj);
  function badge(){try{var n=Object.values(balMap(recs())).filter(function(v){return v<-EPS}).length,sub=$('ftBalCheckSub');if(sub)sub.innerHTML=n?'<span class="ba-neg" style="font-weight:700">'+n+' account'+(n===1?'':'s')+' negative. Tap to see why</span>':'Find negative balances and entries that may be wrong'}catch(e){}}
  setInterval(badge,2000);setTimeout(badge,800);
  window.__ftBalAnalyse=analyse;window.__ftBalMap=balMap;
+})();
+</script>
+
+<style id="ft-rec-css">
+#ftRecov{position:fixed;inset:0;z-index:100130;background:#030712;color:#e2e8f0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
+#ftRecov.on{display:block}
+#ftRecov .rc-w{max-width:480px;margin:0 auto;padding:14px 14px calc(34px + env(safe-area-inset-bottom))}
+.rc-top{display:flex;align-items:center;gap:10px;position:sticky;top:0;background:#030712;padding:6px 0 10px;z-index:2}
+.rc-top h2{font-size:17px;font-weight:800;flex:1}
+.rc-b{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#e2e8f0;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.rc-b.p{background:linear-gradient(100deg,#7c3aed,#4f46e5);border:0;color:#fff}
+.rc-b.d{background:rgba(244,63,94,.18);border-color:rgba(244,63,94,.5);color:#fda4af}
+.rc-c{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);border-radius:18px;padding:12px 13px;margin-top:12px}
+.rc-c h3{font-size:13px;font-weight:800}
+.rc-s{font-size:11px;color:#94a3b8;margin-top:3px;line-height:1.5}
+.rc-s b{color:#e2e8f0}
+.rc-r{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-top:1px solid rgba(255,255,255,.07);font-size:12px}
+.rc-r input[type=checkbox]{width:18px;height:18px;margin-top:2px;flex:0 0 auto}
+.rc-r .t{flex:1;min-width:0}.rc-r .a{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.rc-m{font-size:10.5px;color:#94a3b8;margin-top:2px}
+.rc-in{width:100%;background:#020617;border:1px solid #334155;border-radius:10px;padding:8px 10px;color:#fff;font-size:16px}
+.rc-g{display:grid;grid-template-columns:1fr 120px;gap:8px;align-items:center;margin-top:7px;font-size:12px}
+.rc-neg{color:#fb7185}.rc-pos{color:#6ee7b7}.rc-warn{color:#fbbf24}
+.rc-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rc-h{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);font-size:11px;line-height:1.5;color:#fde68a}
+.rc-tag{display:inline-block;font-size:9px;font-weight:800;border-radius:6px;padding:1px 6px;margin-right:4px;background:rgba(56,189,248,.16);color:#7dd3fc}
+.rc-tag.n{background:rgba(251,191,36,.16);color:#fcd34d}.rc-tag.x{background:rgba(244,63,94,.18);color:#fda4af}
+</style>
+<script id="ft-rec">
+/* Data recovery: find entries added by the 25 Dec sync, reconcile with the balances in the 24 Dec email, compare with a backup and fix selected entries. */
+(function(){
+ 'use strict';
+ var EPS=0.005,S={cut:'2026-12-25T00:00',asOf:'2026-12-24',bal:{},ref:null,refName:''};
+ function r2(n){return Math.round((Number(n)||0)*100)/100}
+ function money(v){try{return formatINR(r2(v))}catch(e){return '₹'+r2(v)}}
+ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function $(i){return document.getElementById(i)}
+ function recs(){return (Array.isArray(expenseRecords)?expenseRecords:[]).filter(Boolean)}
+ function isIn(t){return t==='income'||t==='inflow'}function isOut(t){return t==='expense'||t==='spent'||t==='outflow'}
+ function idMs(r){var id=r.id;if(typeof id==='number'&&id>1.4e12&&id<4e12)return id;var s=String(id);if(/^\d{13}$/.test(s))return +s;var m=s.match(/^ftemi_([0-9a-z]+)_/);if(m){var v=parseInt(m[1],36);if(v>1.4e12&&v<4e12)return v}return 0}
+ function cutMs(){var t=new Date(S.cut).getTime();return isFinite(t)?t:0}
+ function label(r){var t=ftTxType(r);if(ftTxIsTransfer(r))return 'Transfer '+ftTxSource(r)+' → '+(ftTxDestination(r)||'?');return (r.category||t||'Entry')+(r.subcategory?' · '+r.subcategory:'')+(r.note?' · '+String(r.note).slice(0,36):'')}
+ function sign(r){var t=ftTxType(r);return ftTxIsTransfer(r)?'':(isIn(t)?'+':'−')}
+ function fmtT(ms){try{return new Date(ms).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+ function sig(r){return [r.date,ftTxType(r),r2(ftTxAmount(r)),ftTxSource(r),ftTxDestination(r),r.category||''].join('|')}
+ function balAsOf(list,date){var m={};(accountsList||[]).forEach(function(a){m[a.name]=Number(a.initialBalance)||0});
+  list.forEach(function(r){if(date&&String(r.date||'')>date)return;var amt=ftTxAmount(r),t=ftTxType(r),s=ftTxSource(r),d=ftTxDestination(r);
+   if(isIn(t)){if(s in m)m[s]+=amt}else if(isOut(t)){if(s in m)m[s]-=amt}else if(ftTxIsTransfer(r)){if(s in m)m[s]-=amt;if(d in m)m[d]+=amt}});
+  Object.keys(m).forEach(function(k){m[k]=r2(m[k])});return m}
+ function row(r,k,chk,tags){var ms=idMs(r);return '<div class="rc-r">'+(k?'<input type="checkbox" data-k="'+esc(k)+'"'+(chk?' checked':'')+'>':'')+'<div class="t"><b>'+esc(label(r))+'</b><div class="rc-m">'+esc(r.date||'no date')+' · '+esc(ftTxSource(r)||'no account')+(ms?' · entered '+esc(fmtT(ms)):'')+(tags||'')+'</div></div><div class="a">'+sign(r)+money(ftTxAmount(r))+'</div></div>'}
+
+ /* ---------- analysis ---------- */
+ function sectionA(){
+  var c=cutMs(),list=recs().filter(function(r){var m=idMs(r);return c&&m>=c}).sort(function(a,b){return idMs(a)-idMs(b)});
+  var inc=0,exp=0,tr=0;list.forEach(function(r){var t=ftTxType(r),a=ftTxAmount(r);if(isIn(t))inc+=a;else if(isOut(t))exp+=a;else tr+=a});
+  var unk=recs().filter(function(r){return !idMs(r)}).length;
+  var h='<div class="rc-c"><h3>1. Entries created since</h3><div class="rc-s">Every manual entry carries the time it was created inside its ID. These were created on or after:</div><input class="rc-in" id="rcCut" type="datetime-local" value="'+esc(S.cut)+'" style="margin-top:6px">';
+  h+='<div class="rc-s" style="margin-top:8px"><b>'+list.length+'</b> entr'+(list.length===1?'y':'ies')+' · income <b class="rc-pos">'+money(inc)+'</b> · expense <b class="rc-neg">'+money(exp)+'</b> · transfers '+money(tr)+(unk?' · '+unk+' older entries have no readable creation time':'')+'</div>';
+  if(list.length){h+='<div class="rc-s">Tick the ones that are wrong, keep real purchases you made after the cutoff. If something you entered yourself is here, leave it unticked.</div>'+list.map(function(r){return row(r,'a:'+r.id,false)}).join('');h+='<div class="rc-act"><button class="rc-b d" data-a="rmA">Remove ticked entries</button></div>'}
+  else h+='<div class="rc-s">Nothing was created after this time. If the data is wrong, the damage is older entries that were brought back or changed. See sections 2 and 3.</div>';
+  return h+'</div>'}
+ function sectionB(){
+  var names=(accountsList||[]).map(function(a){return a.name}),cur=balAsOf(recs(),S.asOf),curAll=balAsOf(recs(),'');
+  var h='<div class="rc-c"><h3>2. Match the balances in your 24 Dec email</h3><div class="rc-s">Open the last email report from before the problem and type each account\'s balance. The app adds up entries dated up to:</div><input class="rc-in" id="rcAs" type="date" value="'+esc(S.asOf)+'" style="margin-top:6px">';
+  h+=names.map(function(n){var v=S.bal[n];return '<div class="rc-g"><span>'+esc(n)+'<div class="rc-m">app now: '+money(cur[n])+'</div></span><input class="rc-in" data-bal="'+esc(n)+'" type="number" inputmode="decimal" step="any" placeholder="email" value="'+(v===undefined?'':esc(v))+'"></div>'}).join('');
+  return h+'<div id="rcBres">'+resB()+'</div></div>'}
+ function resB(){
+  var names=(accountsList||[]).map(function(a){return a.name}),cur=balAsOf(recs(),S.asOf),rows='',any=false;
+  names.forEach(function(n){var v=S.bal[n];if(v===undefined||v===''||isNaN(+v))return;any=true;var diff=r2(cur[n]-Number(v));
+   if(Math.abs(diff)<EPS){rows+='<div class="rc-s"><b class="rc-pos">✓ '+esc(n)+' matches</b></div>';return}
+   rows+='<div class="rc-h"><b>'+esc(n)+'</b>: the app is <b>'+money(Math.abs(diff))+'</b> '+(diff>0?'higher':'lower')+' than the email.'+(diff>0?' Entries that add money are extra, or payments are missing.':' Extra payments or transfers out are in the app, or income is missing.')+'</div>';
+   var cands=candidates(n,diff);rows+=cands.length?cands.map(function(x){return x}).join(''):'<div class="rc-s">No single entry or pair of entries equals this amount. Several smaller entries are probably involved. Use sections 1 and 3.</div>'});
+  return any?rows:'<div class="rc-s" style="margin-top:8px">Enter at least one balance to see the differences.</div>'}
+ function effect(r,n){var dir=ftTxDirectionForAccount(r,n),a=ftTxAmount(r);return dir==='in'?a:dir==='out'?-a:0}
+ function candidates(n,diff){
+  var list=recs().filter(function(r){return String(r.date||'')<=S.asOf&&effect(r,n)!==0}),out=[],c=cutMs();
+  // an extra entry with effect == diff explains it (app higher by diff => an entry with +diff is extra, or an entry with -diff is missing)
+  function tagFor(r){return (idMs(r)>=c&&c?'<span class="rc-tag x">NEW</span>':'')+(idMs(r)?'':'')}
+  var one=list.filter(function(r){return Math.abs(effect(r,n)-diff)<0.011});
+  if(one.length){out.push('<div class="rc-s"><b>Entries that exactly explain it if they are extra</b> (remove them):</div>');one.slice(0,6).forEach(function(r){out.push(row(r,'b:'+r.id,false,tagFor(r)))})}
+  var two=[];for(var i=0;i<list.length&&two.length<4&&list.length<=600;i++){var ei=effect(list[i],n);for(var j=i+1;j<list.length&&two.length<4;j++){if(Math.abs(ei+effect(list[j],n)-diff)<0.011)two.push([list[i],list[j]])}}
+  if(!one.length&&two.length){out.push('<div class="rc-s"><b>Pairs of entries that together explain it:</b></div>');two.forEach(function(p){out.push(row(p[0],'b:'+p[0].id,false,tagFor(p[0]))+row(p[1],'b:'+p[1].id,false,tagFor(p[1])))})}
+  if(out.length)out.push('<div class="rc-act"><button class="rc-b d" data-a="rmB">Remove ticked entries</button></div>');
+  return out}
+ function sectionC(){
+  var h='<div class="rc-c"><h3>3. Compare with a backup</h3><div class="rc-s">Pick a FinTrack backup file (JSON) that was made before 25 Dec, for example from a phone or browser that has not synced since. Nothing is changed until you tick entries and confirm. A safety backup of the current data downloads first.</div><div class="rc-act"><input type="file" id="rcFile" accept="application/json,.json" style="font-size:12px;max-width:100%"></div>';
+  if(S.ref){var cmp=compare();h+='<div class="rc-s" style="margin-top:8px"><b>'+esc(S.refName)+'</b>: '+S.ref.recs.length+' entries'+(S.ref.exportedAt?' (exported '+esc(String(S.ref.exportedAt).slice(0,16).replace('T',' '))+')':'')+'. Now: '+recs().length+' entries.</div>';
+   h+='<div class="rc-s"><b class="rc-neg">'+cmp.extra.length+'</b> only in the app now · <b class="rc-warn">'+cmp.missing.length+'</b> only in the backup · <b class="rc-warn">'+cmp.changed.length+'</b> changed · <b>'+cmp.acc.length+'</b> account differences</div>';
+   if(cmp.extra.length)h+='<div class="rc-s" style="margin-top:8px"><b>Only in the app now</b> (extra, ticked by default for entries dated on or before '+esc(S.asOf)+'):</div>'+cmp.extra.slice(0,60).map(function(r){return row(r,'e:'+r.id,String(r.date||'')<=S.asOf)}).join('')+'<div class="rc-act"><button class="rc-b d" data-a="rmE">Remove ticked entries</button></div>';
+   if(cmp.missing.length)h+='<div class="rc-s" style="margin-top:8px"><b>Only in the backup</b> (missing now):</div>'+cmp.missing.slice(0,60).map(function(r){return row(r,'m:'+r.id,true)}).join('')+'<div class="rc-act"><button class="rc-b p" data-a="addM">Restore ticked entries</button></div>';
+   if(cmp.changed.length)h+='<div class="rc-s" style="margin-top:8px"><b>Changed since the backup</b> (backup value → now):</div>'+cmp.changed.slice(0,60).map(function(x){return '<div class="rc-r"><input type="checkbox" data-k="c:'+esc(x.b.id)+'" checked><div class="t"><b>'+esc(label(x.b))+'</b><div class="rc-m">'+esc(x.diff.join(' · '))+'</div></div><div class="a">'+money(ftTxAmount(x.b))+'</div></div>'}).join('')+'<div class="rc-act"><button class="rc-b p" data-a="revC">Put back backup values for ticked</button></div>';
+   if(cmp.acc.length)h+='<div class="rc-s" style="margin-top:8px"><b>Accounts</b>:</div>'+cmp.acc.map(function(x){return '<div class="rc-r"><input type="checkbox" data-k="x:'+esc(x.name)+'" checked><div class="t"><b>'+esc(x.name)+'</b><div class="rc-m">'+esc(x.txt)+'</div></div></div>'}).join('')+'<div class="rc-act"><button class="rc-b p" data-a="fixAcc">Apply ticked account changes</button></div>';
+   if(!cmp.extra.length&&!cmp.missing.length&&!cmp.changed.length&&!cmp.acc.length)h+='<div class="rc-s rc-pos" style="margin-top:6px">The app matches this backup.</div>'}
+  return h+'</div>'}
+ function compare(){
+  var cur=recs(),curMap={},refMap={};cur.forEach(function(r){curMap[String(r.id)]=r});S.ref.recs.forEach(function(r){refMap[String(r.id)]=r});
+  var extra=cur.filter(function(r){return !(String(r.id) in refMap)}),missing=S.ref.recs.filter(function(r){return !(String(r.id) in curMap)}),changed=[];
+  S.ref.recs.forEach(function(b){var c=curMap[String(b.id)];if(!c)return;var d=[];[['date','date'],['type',null],['amount',null],['account',null],['toAccount',null],['category','category']].forEach(function(f){var bv,cv;
+    if(f[0]==='type'){bv=ftTxType(b);cv=ftTxType(c)}else if(f[0]==='amount'){bv=r2(ftTxAmount(b));cv=r2(ftTxAmount(c))}else if(f[0]==='account'){bv=ftTxSource(b);cv=ftTxSource(c)}else if(f[0]==='toAccount'){bv=ftTxDestination(b);cv=ftTxDestination(c)}else{bv=b[f[0]]||'';cv=c[f[0]]||''}
+    if(String(bv)!==String(cv))d.push(f[0]+': '+bv+' → '+cv)});if(d.length)changed.push({b:b,c:c,diff:d})});
+  var acc=[],curA={};(accountsList||[]).forEach(function(a){curA[a.name]=a});(S.ref.accounts||[]).forEach(function(a){var n=typeof a==='string'?a:a.name,ib=typeof a==='string'?0:Number(a.initialBalance)||0;if(!n)return;
+   if(!(n in curA))acc.push({name:n,kind:'add',ib:ib,txt:'Missing now. Restore with opening balance '+money(ib)});
+   else if(Math.abs((Number(curA[n].initialBalance)||0)-ib)>EPS)acc.push({name:n,kind:'ib',ib:ib,txt:'Opening balance '+money(ib)+' in the backup, '+money(Number(curA[n].initialBalance)||0)+' now'})});
+  var refNames={};(S.ref.accounts||[]).forEach(function(a){refNames[typeof a==='string'?a:a.name]=1});(accountsList||[]).forEach(function(a){if(S.ref.accounts&&S.ref.accounts.length&&!(a.name in refNames))acc.push({name:a.name,kind:'extra',txt:'Not in the backup. Added later (leave ticked off unless it is a mistake)',off:true})});
+  return {extra:extra,missing:missing,changed:changed,acc:acc}}
+
+ /* ---------- apply ---------- */
+ function ticked(prefix){var o=[];document.querySelectorAll('#ftRecov input[data-k^="'+prefix+'"]:checked').forEach(function(x){o.push(x.getAttribute('data-k').slice(prefix.length))});return o}
+ function refreshApp(){try{saveExpenseStorage(false)}catch(e){}try{renderExpenseHistoryTable();renderDailySummary();renderHubOverview()}catch(e){}try{if(typeof refreshRedesignHome==='function')refreshRedesignHome()}catch(e){}
+  try{if(firebaseUser&&firestoreDB&&navigator.onLine!==false)pushAllDataToCloud(firebaseUser.uid).then(function(ok){if(!ok)notify('Fixed locally; cloud sync is pending. Open Sync now when online.')})}catch(e){}}
+ function safety(){try{exportJSONBackup();return true}catch(e){return confirm('Could not create the safety backup. Continue anyway?')}}
+ function removeIds(ids,what){
+  if(!ids.length){alert('Tick at least one entry first.');return}
+  var before=recs().length;if(!confirm('Remove '+ids.length+' '+what+'? A safety backup of the current data will download first, and removed entries will not come back from the cloud.'))return;
+  if(!safety())return;var set={};ids.forEach(function(i){set[String(i)]=1;try{rememberDeletedExpenseId(i)}catch(e){}});
+  expenseRecords=expenseRecords.filter(function(r){return !(r&&String(r.id) in set)});refreshApp();notify('Removed '+(before-recs().length)+' entries');render()}
+ function addMissing(ids){
+  if(!ids.length){alert('Tick at least one entry first.');return}if(!confirm('Restore '+ids.length+' entries from the backup? A safety backup downloads first.'))return;if(!safety())return;
+  var tomb=getDeletedExpenseIds(),have={};expenseRecords.forEach(function(r){have[String(r.id)]=1});var map={};S.ref.recs.forEach(function(r){map[String(r.id)]=r});var n=0,tb=new Set(tomb);
+  ids.forEach(function(i){var r=map[String(i)];if(!r||have[String(i)])return;var c=JSON.parse(JSON.stringify(r));if(tb.has(String(c.id)))c.id=Date.now()+n;expenseRecords.push(c);n++});
+  refreshApp();notify('Restored '+n+' entries');render()}
+ function revert(ids){
+  if(!ids.length){alert('Tick at least one entry first.');return}if(!confirm('Put back the backup values for '+ids.length+' entries? A safety backup downloads first.'))return;if(!safety())return;
+  var map={};S.ref.recs.forEach(function(r){map[String(r.id)]=r});var n=0;
+  expenseRecords=expenseRecords.map(function(r){if(r&&String(r.id) in map&&ids.indexOf(String(r.id))>=0){n++;return JSON.parse(JSON.stringify(map[String(r.id)]))}return r});refreshApp();notify('Reverted '+n+' entries');render()}
+ function fixAcc(names){
+  if(!names.length){alert('Tick at least one account first.');return}if(!confirm('Apply '+names.length+' account change(s)? A safety backup downloads first.'))return;if(!safety())return;
+  var cmp=compare();names.forEach(function(n){var x=cmp.acc.filter(function(a){return a.name===n})[0];if(!x)return;
+   if(x.kind==='add'){accountsList.push({name:n,initialBalance:x.ib})}else if(x.kind==='ib'){accountsList.forEach(function(a){if(a.name===n)a.initialBalance=x.ib})}else if(x.kind==='extra'){accountsList=accountsList.filter(function(a){return a.name!==n})}});
+  try{populateExpenseElements()}catch(e){}refreshApp();notify('Accounts updated');render()}
+ function loadFile(file){
+  var rd=new FileReader();rd.onload=function(){try{var j=JSON.parse(rd.result),o=(j&&j.data&&typeof j.data==='object'&&!Array.isArray(j.data))?j.data:j,list=o.expenseRecords||o.historyRecords||o.transactionDetails||[];
+   if(!Array.isArray(list)||!list.length)throw new Error('No transactions found in this file.');
+   S.ref={recs:list.filter(Boolean),accounts:o.accountsList||(o.accounts&&Array.isArray(o.accounts)?o.accounts.map(function(a){return {name:a.name||a.account,initialBalance:undefined}}).filter(function(a){return a.name}):[]),exportedAt:o.exportedAt||o.generatedAt||''};
+   S.ref.accounts=S.ref.accounts.filter(function(a){return typeof a==='string'||a.initialBalance!==undefined});S.refName=file.name;render()}catch(e){alert('Could not read this file: '+e.message)}};rd.readAsText(file)}
+
+ function render(){
+  var root=$('ftRecov');if(!root)return;var top=root.scrollTop;
+  var h='<div class="rc-w"><div class="rc-top"><h2>Data recovery</h2><button class="rc-b" data-a="bal">Balance check</button><button class="rc-b" data-a="close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>';
+  h+='<div class="rc-c"><div class="rc-s">This screen only changes data when you tick entries and confirm. Why it can happen: when the app was opened in a new browser, an older copy of your data in that browser was merged with your cloud data. Merging only adds, so old, deleted or duplicate entries can come back. Use the three tools below to find them.</div></div>';
+  h+=sectionA()+sectionB()+sectionC()+'</div>';root.innerHTML=h;root.scrollTop=top}
+ window.ftOpenRecovery=function(){var r=$('ftRecov');if(!r){r=document.createElement('div');r.id='ftRecov';r.setAttribute('role','dialog');r.setAttribute('aria-modal','true');
+   r.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
+    if(a==='close')r.classList.remove('on');else if(a==='bal'){r.classList.remove('on');try{ftOpenBalanceAudit()}catch(x){}}
+    else if(a==='rmA')removeIds(ticked('a:'),'entries created since the cutoff');else if(a==='rmB')removeIds(ticked('b:'),'entries');else if(a==='rmE')removeIds(ticked('e:'),'extra entries');
+    else if(a==='addM')addMissing(ticked('m:'));else if(a==='revC')revert(ticked('c:'));else if(a==='fixAcc')fixAcc(ticked('x:'))});
+   r.addEventListener('change',function(e){var t=e.target;if(t.id==='rcCut'){S.cut=t.value;render()}else if(t.id==='rcAs'){S.asOf=t.value;render()}else if(t.id==='rcFile'&&t.files[0])loadFile(t.files[0]);});
+   r.addEventListener('input',function(e){var t=e.target;if(t.dataset&&t.dataset.bal!==undefined){var n=t.dataset.bal;if(t.value==='')delete S.bal[n];else S.bal[n]=t.value;var box=$('rcBres');if(box)box.innerHTML=resB()}});
+   document.body.appendChild(r)}
+  render();r.classList.add('on');r.scrollTop=0};
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var r=$('ftRecov');if(r)r.classList.remove('on')}});
+ window.__ftRecIdMs=idMs;
 })();
 </script>
 
