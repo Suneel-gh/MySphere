@@ -11462,4 +11462,55 @@ window.ftRenderProjection=()=>guard(renderProj);
 })();
 </script>
 
+
+<style id="ft-motion2-css">
+/* ===== Bottom nav: new colour (indigo→violet glass) ===== */
+#ftPersistentNav.ft-bottom-nav{
+ background:linear-gradient(135deg,rgba(49,46,129,.96) 0%,rgba(91,33,182,.96) 55%,rgba(131,24,67,.92) 100%)!important;
+ border:1px solid rgba(196,181,253,.30)!important;
+ box-shadow:0 12px 34px rgba(76,29,149,.55),inset 0 1px 0 rgba(255,255,255,.18)!important;
+ padding-bottom:calc(6px + env(safe-area-inset-bottom)*.35)!important;
+ animation:ftNavIn .6s cubic-bezier(.2,.9,.25,1.1) .1s backwards;
+}
+.ftg-glide{background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.34),rgba(255,255,255,.08) 60%,transparent),linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05))!important;border-color:rgba(255,255,255,.4)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 24px rgba(232,121,249,.45)!important}
+#ftPersistentNav .ft-nav-btn{color:rgba(237,233,254,.72)!important}
+#ftPersistentNav .ft-nav-btn.active{color:#fff!important}
+.ft-nav-plus{background:linear-gradient(135deg,#f0abfc,#a855f7 45%,#6d28d9)!important;border:1px solid rgba(255,255,255,.7)!important;position:relative}
+.ft-nav-plus::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(240,171,252,.55);animation:ftRing 2.4s ease-out infinite;pointer-events:none}
+body.ft-light #ftPersistentNav.ft-bottom-nav{background:linear-gradient(135deg,rgba(237,233,254,.97),rgba(245,208,254,.95))!important;border-color:rgba(124,58,237,.25)!important}
+body.ft-light .ft-nav-btn{color:#6d28d9!important}body.ft-light .ft-nav-btn.active{color:#4c1d95!important}
+@keyframes ftNavIn{from{transform:translateY(120%);opacity:0}to{transform:none;opacity:1}}
+@keyframes ftPill{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+@keyframes ftGlow{0%,100%{box-shadow:0 0 12px rgba(196,181,253,.3)}50%{box-shadow:0 0 22px rgba(232,121,249,.55)}}
+@keyframes ftBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes ftPop{0%{transform:scale(.7)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes ftFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes ftRing{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.45);opacity:0}}
+/* ===== Home: staggered entrance + ambient motion ===== */
+#ftRedesignHome>*{animation:ftUp .55s cubic-bezier(.2,.8,.25,1) backwards}
+#ftRedesignHome>*:nth-child(1){animation-delay:.02s}#ftRedesignHome>*:nth-child(2){animation-delay:.09s}
+#ftRedesignHome>*:nth-child(3){animation-delay:.16s}#ftRedesignHome>*:nth-child(4){animation-delay:.23s}
+#ftRedesignHome>*:nth-child(5){animation-delay:.30s}#ftRedesignHome>*:nth-child(6){animation-delay:.37s}
+#ftRedesignHome>*:nth-child(n+7){animation-delay:.44s}
+.ft-home-summary-tiles>button{animation:ftUp .5s cubic-bezier(.2,.8,.25,1) backwards}
+.ft-home-summary-tiles>button:nth-child(1){animation-delay:.2s}.ft-home-summary-tiles>button:nth-child(2){animation-delay:.28s}.ft-home-summary-tiles>button:nth-child(3){animation-delay:.36s}
+.ft-total-balance-card{position:relative;overflow:hidden}
+.ft-total-balance-card::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;pointer-events:none;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.09),transparent);transform:skewX(-18deg);animation:ftSweep 6s ease-in-out 1.2s infinite}
+#ftGoalBar{transform-origin:left center;animation:ftGrow 1s cubic-bezier(.2,.8,.25,1) .5s backwards}
+#ftHomeScore{animation:ftZoom .8s cubic-bezier(.2,.8,.3,1.2) .4s backwards}
+#ftRedesignHome button[onclick*="openBudgetInsights"]{position:relative;overflow:hidden}
+#ftRedesignHome button[onclick*="openBudgetInsights"]::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);animation:ftSweep 4.5s ease-in-out 2s infinite}
+#ftRedesignHome button[onclick*="openBudgetInsights"] i{animation:ftBulb 2.6s ease-in-out infinite}
+.ft-home-card{transition:transform .18s ease,box-shadow .18s ease}
+.ft-home-card:active{transform:scale(.985)}
+@keyframes ftUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes ftSweep{0%{left:-60%}55%,100%{left:130%}}
+@keyframes ftGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes ftZoom{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes ftBulb{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){
+ .ft-bottom-nav,.ft-bottom-nav *,.ft-bottom-nav *::before,.ft-bottom-nav *::after,#ftRedesignHome *,#ftRedesignHome>*,.ft-total-balance-card::after,.ft-home-summary-tiles>button{animation:none!important}
+}
+</style>
 </body></html>
