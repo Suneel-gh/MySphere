@@ -1592,7 +1592,7 @@ body { overscroll-behavior-y: none !important; }
 
       <!-- PLANNER VIEW 3: MULTI-MONTH HISTORY -->
       <section id="plannerSpendScreen" class="planner-screen hidden space-y-2">
-        <div class="px-1"><h2 class="text-base font-black text-white">Spending by month</h2><p class="fs-hint">Last 6 months, newest first. <b>Double-tap a category</b> to see its sub-categories.</p></div>
+        <div class="px-1"><h2 class="text-base font-black text-white">Spending by month</h2><p class="fs-hint">Last 6 months, newest first. <b>Tap a category</b> to open its sub-categories, tap again to close.</p></div>
         <div id="ftSpendMonths"></div>
       </section>
 
@@ -11960,6 +11960,7 @@ table.fs-t{border-collapse:separate;border-spacing:0;width:100%;min-width:100%;f
 .fs-t .o{color:#fda4af;font-weight:800}
 .fs-t td.cur{background:rgba(251,191,36,.06)}
 .fs-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
+.fs-chev{font-size:9px;color:#94a3b8;margin-left:7px;transition:transform .2s}.fs-t tr.cat.open .fs-chev{transform:rotate(180deg);color:#fcd34d}
 .fs-empty{padding:22px;text-align:center;color:#64748b;font-size:12px}
 body.ft-light .fs-wrap{background:#fff;border-color:#dbe3ef}
 body.ft-light .fs-t th:first-child,body.ft-light .fs-t td:first-child{background:#fff}
@@ -11988,15 +11989,14 @@ window.ftRenderSpendMonths=function(){const host=$('ftSpendMonths');if(!host)ret
  let h=`<div class="fs-wrap"><table class="fs-t"><thead><tr><th>Category</th>${head}</tr></thead><tbody>`;
  h+=`<tr class="tot"><td>Total</td>${tot.map((v,i)=>cell(v,i)).join('')}</tr>`;
  list.forEach(c=>{let col='#818cf8';try{col=getCategoryColor(c.k)}catch(e){}const o=!!open[c.k];
-  h+=`<tr class="cat${o?' open':''}" data-cat="${esc(c.k)}"><td title="${esc(c.k)}"><span class="fs-dot" style="background:${col}"></span>${esc(c.k)}</td>${c.m.map((v,i)=>{const b=budget(keys[i],c.k);return cell(v,i,b>0&&v>b)}).join('')}</tr>`;
+  h+=`<tr class="cat${o?' open':''}" data-cat="${esc(c.k)}"><td title="${esc(c.k)}"><span class="fs-dot" style="background:${col}"></span>${esc(c.k)}<i class="fa-solid fa-chevron-down fs-chev"></i></td>${c.m.map((v,i)=>{const b=budget(keys[i],c.k);return cell(v,i,b>0&&v>b)}).join('')}</tr>`;
   Object.keys(c.subs).map(k=>({k,m:c.subs[k],s:c.subs[k].reduce((a,b)=>a+b,0)})).sort((a,b)=>b.s-a.s).forEach(s=>{
    h+=`<tr class="sub${o?' show':''}" data-of="${esc(c.k)}"><td title="${esc(s.k)}">${esc(s.k)}</td>${s.m.map((v,i)=>cell(v,i)).join('')}</tr>`})});
  h+='</tbody></table></div><p class="fs-hint" style="margin-top:6px">Red = above that month\'s Required budget. Amounts in ₹ (L = lakh).</p>';
  host.innerHTML=h;};
-let last=null,lastT=0;
-document.addEventListener('click',e=>{const host=$('ftSpendMonths');if(!host||!host.contains(e.target))return;const tr=e.target.closest('tr.cat');if(!tr)return;const now=Date.now();
- if(last===tr.dataset.cat&&now-lastT<400){last=null;const k=tr.dataset.cat,o=!tr.classList.contains('open');tr.classList.toggle('open',o);open[k]=o;
-  host.querySelectorAll('tr.sub').forEach(s=>{if(s.dataset.of===k)s.classList.toggle('show',o)})}else{last=tr.dataset.cat;lastT=now}});
+document.addEventListener('click',e=>{const host=$('ftSpendMonths');if(!host||!host.contains(e.target))return;const tr=e.target.closest('tr.cat');if(!tr)return;
+ const k=tr.dataset.cat,o=!tr.classList.contains('open');tr.classList.toggle('open',o);open[k]=o;
+ host.querySelectorAll('tr.sub').forEach(x=>{if(x.dataset.of===k)x.classList.toggle('show',o)})});
 })();
 </script>
 </body></html>
