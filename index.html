@@ -1592,7 +1592,7 @@ body { overscroll-behavior-y: none !important; }
 
       <!-- PLANNER VIEW 3: MULTI-MONTH HISTORY -->
       <section id="plannerSpendScreen" class="planner-screen hidden space-y-2">
-        <div class="px-1"><h2 class="text-base font-black text-white">Spending by month</h2><p class="fs-hint">Last 6 months, newest first. <b>Double-tap a category</b> to see its sub-categories. Tap a month to open or close it.</p></div>
+        <div class="px-1"><h2 class="text-base font-black text-white">Spending by month</h2><p class="fs-hint">Last 6 months, newest first. <b>Double-tap a category</b> to see its sub-categories.</p></div>
         <div id="ftSpendMonths"></div>
       </section>
 
@@ -11939,64 +11939,64 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 <style id="ft-spend-css">
 #plannerSpendScreen{padding-bottom:7rem}
 .fs-hint{font-size:11px;color:#94a3b8;padding:0 2px}
-.fs-m{border:1px solid rgba(100,116,139,.22);border-radius:20px;background:linear-gradient(145deg,rgba(12,28,52,.96),rgba(6,14,28,.98));overflow:hidden;margin-top:10px}
-.fs-mh{display:flex;align-items:center;gap:10px;padding:13px 14px;width:100%;text-align:left;color:#f1f5f9}
-.fs-mh b{font-size:15px;font-weight:900}
-.fs-mh small{display:block;font-size:10.5px;color:#94a3b8;margin-top:2px}
-.fs-tot{margin-left:auto;text-align:right;font-weight:900;font-size:15px;color:#fcd34d}
-.fs-dl{font-size:10px;font-weight:800;display:block}
-.fs-up{color:#fda4af}.fs-dn{color:#6ee7b7}
-.fs-mb{display:none;padding:0 10px 10px}.fs-m.open .fs-mb{display:block}
-.fs-m .chev{transition:transform .2s;color:#64748b;font-size:11px}.fs-m.open .chev{transform:rotate(180deg)}
-.fs-c{border-radius:14px;padding:9px 10px;margin-top:6px;background:rgba(255,255,255,.035);border:1px solid rgba(148,163,184,.1);user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.fs-c:active{background:rgba(99,102,241,.12)}
-.fs-ct{display:flex;align-items:center;gap:9px}
-.fs-ci{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
-.fs-cn{flex:1;min-width:0;font-weight:800;font-size:12.5px;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fs-ca{font-weight:900;font-size:13px;color:#fff;font-variant-numeric:tabular-nums}
-.fs-bar{height:5px;border-radius:5px;background:rgba(148,163,184,.15);margin-top:7px;overflow:hidden}.fs-bar i{display:block;height:100%;border-radius:5px}
-.fs-meta{display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;margin-top:5px}
-.fs-over{color:#fda4af;font-weight:800}
-.fs-subs{display:none;margin-top:8px;border-top:1px dashed rgba(148,163,184,.25);padding-top:6px}.fs-c.open .fs-subs{display:block}
-.fs-s{display:flex;align-items:center;gap:8px;font-size:11.5px;padding:5px 2px;color:#cbd5e1}
-.fs-s span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fs-s em{font-style:normal;color:#64748b;font-size:10px}
-.fs-s b{font-variant-numeric:tabular-nums;color:#e2e8f0}
+.fs-wrap{margin-top:10px;border:1px solid rgba(100,116,139,.25);border-radius:16px;background:linear-gradient(145deg,rgba(12,28,52,.96),rgba(6,14,28,.98));overflow:auto;-webkit-overflow-scrolling:touch;max-height:calc(100vh - 230px)}
+table.fs-t{border-collapse:separate;border-spacing:0;width:100%;min-width:100%;font-size:11.5px;font-variant-numeric:tabular-nums}
+.fs-t th,.fs-t td{padding:8px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid rgba(148,163,184,.1)}
+.fs-t th:first-child,.fs-t td:first-child{position:sticky;left:0;z-index:2;text-align:left;min-width:104px;max-width:128px;overflow:hidden;text-overflow:ellipsis;background:#0a1830;box-shadow:1px 0 0 rgba(148,163,184,.18)}
+.fs-t thead th{position:sticky;top:0;z-index:3;background:#0d2040;color:#cbd5e1;font-size:10.5px;font-weight:800}
+.fs-t thead th:first-child{z-index:4;background:#0d2040}
+.fs-t th.cur{color:#fcd34d}
+.fs-t tr.tot td{font-weight:900;color:#fff;background:#10264a}
+.fs-t tr.tot td:first-child{background:#10264a}
+.fs-t tr.cat{cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.fs-t tr.cat td{color:#e2e8f0}
+.fs-t tr.cat td:first-child{font-weight:800}
+.fs-t tr.cat:active td{background:#122a50}.fs-t tr.cat:active td:first-child{background:#122a50}
+.fs-t tr.cat.open td{background:#0f2447}.fs-t tr.cat.open td:first-child{background:#0f2447}
+.fs-t tr.sub{display:none}.fs-t tr.sub.show{display:table-row}
+.fs-t tr.sub td{color:#94a3b8;font-size:11px;background:#081428}
+.fs-t tr.sub td:first-child{padding-left:20px;background:#081428;font-weight:600}
+.fs-t .z{color:#475569}
+.fs-t .o{color:#fda4af;font-weight:800}
+.fs-t td.cur{background:rgba(251,191,36,.06)}
+.fs-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
 .fs-empty{padding:22px;text-align:center;color:#64748b;font-size:12px}
-body.ft-light .fs-m{background:#fff;border-color:#dbe3ef}body.ft-light .fs-mh,body.ft-light .fs-cn,body.ft-light .fs-ca,body.ft-light .fs-s b{color:#0f172a}body.ft-light .fs-c{background:#f8fafc}
+body.ft-light .fs-wrap{background:#fff;border-color:#dbe3ef}
+body.ft-light .fs-t th:first-child,body.ft-light .fs-t td:first-child{background:#fff}
+body.ft-light .fs-t thead th,body.ft-light .fs-t thead th:first-child,body.ft-light .fs-t tr.tot td,body.ft-light .fs-t tr.tot td:first-child{background:#eef2ff;color:#0f172a}
+body.ft-light .fs-t tr.cat td{color:#0f172a}body.ft-light .fs-t tr.sub td,body.ft-light .fs-t tr.sub td:first-child{background:#f8fafc;color:#475569}
 </style>
 <script id="ft-spend">
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>escapeHTML(String(s==null?'':s));
-const inr=n=>formatINR(Math.round((Number(n)||0)*100)/100);
-const open={}; // month key -> expanded, category key -> expanded (kept while the app is open)
+const open={};
+// compact money for a table cell: 2,000 · 12,500 · 1.2L
+const fmt=n=>{n=Math.round(n);if(n>=10000000)return (n/10000000).toFixed(1).replace(/\.0$/,'')+'Cr';if(n>=100000)return (n/100000).toFixed(1).replace(/\.0$/,'')+'L';return n.toLocaleString('en-IN')};
 function monthKeys(){const cur=ftMonthKeyInTimezone(),[y,m]=cur.split('-').map(Number),out=[];for(let i=0;i<6;i++){const d=new Date(y,m-1-i,1);out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}return out}
-function data(){const by={};expenseRecords.forEach(r=>{if(!r||!r.date||ftTxType(r)!=='expense')return;const mk=String(r.date).slice(0,7),a=ftTxAmount(r);if(!(a>0))return;
- const cat=String(r.category||'Uncategorised').trim()||'Uncategorised',sub=String(r.subcategory||'').trim()||'No subcategory';
- const m=by[mk]||(by[mk]={total:0,cats:{}});m.total+=a;const c=m.cats[cat]||(m.cats[cat]={total:0,n:0,subs:{}});c.total+=a;c.n++;const s=c.subs[sub]||(c.subs[sub]={total:0,n:0});s.total+=a;s.n++});return by}
-window.ftRenderSpendMonths=function(){const host=$('ftSpendMonths');if(!host)return;const by=data(),keys=monthKeys(),cur=keys[0];
- const budgetOf=(mk,cat)=>{const l=(typeof monthlyBudgets==='object'&&monthlyBudgets[mk])||[];const b=l.find(x=>normalizeCategoryKey(x.category)===normalizeCategoryKey(cat));return b?Number(b.requiredAmount??b.plannedAmount)||0:0};
- let h='';
- keys.forEach((mk,idx)=>{const m=by[mk]||{total:0,cats:{}},prev=by[keys[idx+1]],lab=new Date(mk+'-01T12:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
-  const cats=Object.keys(m.cats).map(k=>({k,...m.cats[k]})).sort((a,b)=>b.total-a.total);
-  let dl='';if(prev&&prev.total>0&&m.total>0){const p=(m.total-prev.total)/prev.total*100;dl=`<span class="fs-dl ${p>0?'fs-up':'fs-dn'}">${p>0?'▲':'▼'} ${Math.abs(p).toFixed(0)}% vs previous month</span>`}
-  const isOpen=open['m'+mk]!==undefined?open['m'+mk]:idx===0;
-  h+=`<div class="fs-m${isOpen?' open':''}" data-m="${mk}"><button type="button" class="fs-mh" data-act="month"><span><b>${lab}</b>${mk===cur?' <small style="display:inline">· so far</small>':''}<small>${cats.length} categor${cats.length===1?'y':'ies'}</small></span><span class="fs-tot">${inr(m.total)}${dl}</span><i class="fa-solid fa-chevron-down chev"></i></button><div class="fs-mb">`;
-  if(!cats.length)h+='<div class="fs-empty">No expenses recorded this month.</div>';
-  cats.forEach(c=>{const b=budgetOf(mk,c.k),col=(()=>{try{return getCategoryColor(c.k)}catch(e){return '#818cf8'}})(),ic=(()=>{try{return getCategoryIcon(c.k)}catch(e){return 'fa-tag'}})(),pct=m.total?c.total/m.total*100:0,key=mk+'|'+c.k,o=!!open['c'+key];
-   const subs=Object.keys(c.subs).map(k=>({k,...c.subs[k]})).sort((a,b)=>b.total-a.total);
-   h+=`<div class="fs-c${o?' open':''}" data-key="${esc(key)}" data-act="cat"><div class="fs-ct"><span class="fs-ci" style="background:${col}22;color:${col}"><i class="fa-solid ${ic}"></i></span><span class="fs-cn">${esc(c.k)}</span><span class="fs-ca">${inr(c.total)}</span></div>
-    <div class="fs-bar"><i style="width:${Math.min(100,pct).toFixed(1)}%;background:${col}"></i></div>
-    <div class="fs-meta"><span>${pct.toFixed(0)}% of month · ${c.n} entr${c.n===1?'y':'ies'}</span><span>${b?(c.total>b?`<span class="fs-over">${inr(c.total-b)} over budget ${inr(b)}</span>`:`budget ${inr(b)}`):'no budget'}</span></div>
-    <div class="fs-subs">${subs.map(s=>`<div class="fs-s"><span>${esc(s.k)} <em>${s.n}×</em></span><span><em>${(s.total/c.total*100).toFixed(0)}%</em></span><b>${inr(s.total)}</b></div>`).join('')}</div></div>`});
-  h+='</div></div>'});
+window.ftRenderSpendMonths=function(){const host=$('ftSpendMonths');if(!host)return;const keys=monthKeys(),idx={};keys.forEach((k,i)=>idx[k]=i);
+ const cats={},tot=keys.map(()=>0);
+ expenseRecords.forEach(r=>{if(!r||!r.date||ftTxType(r)!=='expense')return;const i=idx[String(r.date).slice(0,7)];if(i===undefined)return;const a=ftTxAmount(r);if(!(a>0))return;
+  const cat=String(r.category||'Uncategorised').trim()||'Uncategorised',sub=String(r.subcategory||'').trim()||'No subcategory';
+  const c=cats[cat]||(cats[cat]={m:keys.map(()=>0),subs:{}});c.m[i]+=a;tot[i]+=a;const s=c.subs[sub]||(c.subs[sub]=keys.map(()=>0));s[i]+=a});
+ const list=Object.keys(cats).map(k=>({k,m:cats[k].m,subs:cats[k].subs,sum:cats[k].m.reduce((a,b)=>a+b,0)})).sort((a,b)=>b.sum-a.sum);
+ if(!list.length){host.innerHTML='<div class="fs-empty">No expenses recorded in the last 6 months.</div>';return}
+ const budget=(mk,cat)=>{const l=(typeof monthlyBudgets==='object'&&monthlyBudgets[mk])||[];const b=l.find(x=>normalizeCategoryKey(x.category)===normalizeCategoryKey(cat));return b?Number(b.requiredAmount??b.plannedAmount)||0:0};
+ const cell=(v,i,over)=>`<td class="${i===0?'cur ':''}${v?'':'z '}${over?'o':''}">${v?fmt(v):'–'}</td>`;
+ const head=keys.map((k,i)=>{const d=new Date(k+'-01T12:00:00');return `<th class="${i===0?'cur':''}">${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]} ${String(d.getFullYear()).slice(2)}</th>`}).join('');
+ let h=`<div class="fs-wrap"><table class="fs-t"><thead><tr><th>Category</th>${head}</tr></thead><tbody>`;
+ h+=`<tr class="tot"><td>Total</td>${tot.map((v,i)=>cell(v,i)).join('')}</tr>`;
+ list.forEach(c=>{let col='#818cf8';try{col=getCategoryColor(c.k)}catch(e){}const o=!!open[c.k];
+  h+=`<tr class="cat${o?' open':''}" data-cat="${esc(c.k)}"><td title="${esc(c.k)}"><span class="fs-dot" style="background:${col}"></span>${esc(c.k)}</td>${c.m.map((v,i)=>{const b=budget(keys[i],c.k);return cell(v,i,b>0&&v>b)}).join('')}</tr>`;
+  Object.keys(c.subs).map(k=>({k,m:c.subs[k],s:c.subs[k].reduce((a,b)=>a+b,0)})).sort((a,b)=>b.s-a.s).forEach(s=>{
+   h+=`<tr class="sub${o?' show':''}" data-of="${esc(c.k)}"><td title="${esc(s.k)}">${esc(s.k)}</td>${s.m.map((v,i)=>cell(v,i)).join('')}</tr>`})});
+ h+='</tbody></table></div><p class="fs-hint" style="margin-top:6px">Red = above that month\'s Required budget. Amounts in ₹ (L = lakh).</p>';
  host.innerHTML=h;};
-document.addEventListener('click',e=>{const host=$('ftSpendMonths');if(!host||!host.contains(e.target))return;
- const mh=e.target.closest('[data-act=month]');if(mh){const m=mh.closest('.fs-m'),k='m'+m.dataset.m;open[k]=!m.classList.contains('open');m.classList.toggle('open',open[k]);return}
- const c=e.target.closest('[data-act=cat]');if(!c)return;const now=Date.now();
- if(c._t&&now-c._t<400){c._t=0;const o=!c.classList.contains('open');c.classList.toggle('open',o);open['c'+c.dataset.key]=o}else c._t=now;});
+let last=null,lastT=0;
+document.addEventListener('click',e=>{const host=$('ftSpendMonths');if(!host||!host.contains(e.target))return;const tr=e.target.closest('tr.cat');if(!tr)return;const now=Date.now();
+ if(last===tr.dataset.cat&&now-lastT<400){last=null;const k=tr.dataset.cat,o=!tr.classList.contains('open');tr.classList.toggle('open',o);open[k]=o;
+  host.querySelectorAll('tr.sub').forEach(s=>{if(s.dataset.of===k)s.classList.toggle('show',o)})}else{last=tr.dataset.cat;lastT=now}});
 })();
 </script>
 </body></html>
