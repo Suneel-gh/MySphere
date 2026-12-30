@@ -1512,6 +1512,7 @@ body { overscroll-behavior-y: none !important; }
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button type="button" onclick="openNewBudgetEditor()" class="ft-budget-shortcut"><i class="fa-solid fa-layer-group text-violet-300"></i><span>Add category</span><i class="fa-solid fa-chevron-right ml-auto text-slate-500"></i></button>
             <button type="button" onclick="switchPlannerScreen('plannerHorizonScreen')" class="ft-budget-shortcut"><i class="fa-solid fa-calendar-days text-amber-300"></i><span>Horizon plans</span><i class="fa-solid fa-chevron-right ml-auto text-slate-500"></i></button>
+            <button type="button" onclick="switchPlannerScreen('plannerSpendScreen')" class="ft-budget-shortcut"><i class="fa-solid fa-table-list text-sky-300"></i><span>Spending</span><i class="fa-solid fa-chevron-right ml-auto text-slate-500"></i></button>
             <button type="button" onclick="switchPlannerScreen('plannerHistoryScreen')" class="ft-budget-shortcut"><i class="fa-solid fa-chart-line text-emerald-300"></i><span>History</span><i class="fa-solid fa-chevron-right ml-auto text-slate-500"></i></button>
           </div>
           <div class="rounded-3xl border border-violet-500/40 bg-gradient-to-br from-violet-950/90 via-indigo-950/80 to-slate-950 p-4 shadow-lg shadow-violet-950/20" aria-label="Monthly budget KPI dashboard">
@@ -1590,6 +1591,11 @@ body { overscroll-behavior-y: none !important; }
       </section>
 
       <!-- PLANNER VIEW 3: MULTI-MONTH HISTORY -->
+      <section id="plannerSpendScreen" class="planner-screen hidden space-y-2">
+        <div class="px-1"><h2 class="text-base font-black text-white">Spending by month</h2><p class="fs-hint">Last 6 months, newest first. <b>Double-tap a category</b> to see its sub-categories. Tap a month to open or close it.</p></div>
+        <div id="ftSpendMonths"></div>
+      </section>
+
       <section id="plannerHistoryScreen" class="planner-screen hidden space-y-4">
         <div class="glass-card rounded-3xl p-4">
           <span class="text-xs font-bold text-slate-200 block mb-2">Planned Target vs. Actual Outflow</span>
@@ -2719,7 +2725,7 @@ body { overscroll-behavior-y: none !important; }
         const curIdx = screens.findIndex(s => !document.getElementById(s).classList.contains('hidden'));
         if (curIdx !== -1 && curIdx < screens.length - 1) switchDailyScreen(screens[curIdx + 1]);
       } else if (activeModule === 'planner') {
-        const screens = ['plannerInputScreen', 'plannerDashboardScreen', 'plannerHorizonScreen', 'plannerHistoryScreen', 'plannerGoalsScreen'];
+        const screens = ['plannerInputScreen', 'plannerDashboardScreen', 'plannerSpendScreen', 'plannerHorizonScreen', 'plannerHistoryScreen', 'plannerGoalsScreen'];
         const curIdx = screens.findIndex(s => !document.getElementById(s).classList.contains('hidden'));
         if (curIdx !== -1 && curIdx < screens.length - 1) switchPlannerScreen(screens[curIdx + 1]);
       } else if (activeModule === 'debt') {
@@ -4744,6 +4750,7 @@ body { overscroll-behavior-y: none !important; }
       if (screenId === 'plannerInputScreen') { renderBudgetPlanner(); renderPlannerDashboard(); }
       if (screenId === 'plannerDashboardScreen') renderPlannerDashboard();
       if (screenId === 'plannerHorizonScreen') renderHorizonPlanner();
+      if (screenId === 'plannerSpendScreen') { if (typeof ftRenderSpendMonths === 'function') ftRenderSpendMonths(); }
       if (screenId === 'plannerHistoryScreen') { renderPlannerMultiMonthHistory(); requestAnimationFrame(()=>{ const el=document.getElementById('plannerHistoryScreen'); if(el) el.scrollIntoView({block:'start',behavior:'auto'}); }); }
       if (screenId === 'plannerGoalsScreen') ft50RenderGoals();
     }
@@ -6599,11 +6606,11 @@ function renderModuleTopTabs(mode){
   if(!mode||mode==='hub'||mode==='insights'){wrap.classList.add('hidden');return;} wrap.classList.remove('hidden');
   const groups={
     daily:[['Summary',()=>switchDailyScreen('dailySummaryScreen')],['Feed',()=>switchDailyScreen('dailyEntryScreen')],['Trends',()=>switchDailyScreen('dailyTrendsScreen')],['Calendar',()=>switchDailyScreen('dailyCalendarScreen')],['Recurring',()=>switchDailyScreen('dailyRecurringScreen')]],
-    planner:[['Overview',()=>switchPlannerScreen('plannerInputScreen')],['Horizons',()=>switchPlannerScreen('plannerHorizonScreen')],['History',()=>switchPlannerScreen('plannerHistoryScreen')],['Goals',()=>switchPlannerScreen('plannerGoalsScreen')]],
+    planner:[['Overview',()=>switchPlannerScreen('plannerInputScreen')],['Spending',()=>switchPlannerScreen('plannerSpendScreen')],['Horizons',()=>switchPlannerScreen('plannerHorizonScreen')],['History',()=>switchPlannerScreen('plannerHistoryScreen')],['Goals',()=>switchPlannerScreen('plannerGoalsScreen')]],
     debt:[['Summary',()=>switchDebtScreen('dashboardScreen')],['Trends',()=>switchDebtScreen('trendsScreen')],['Payoff',()=>switchDebtScreen('plannerScreen')]]
   };
   const activeId=mode==='daily'?(document.querySelector('.daily-screen:not(.hidden)')?.id||'dailyEntryScreen'):mode==='planner'?(document.querySelector('.planner-screen:not(.hidden)')?.id||'plannerInputScreen'):(document.querySelector('.debt-screen:not(.hidden)')?.id||'dashboardScreen');
-  const screenByLabel={Feed:'dailyEntryScreen',Summary:'dailySummaryScreen',Trends:mode==='daily'?'dailyTrendsScreen':'trendsScreen',Calendar:'dailyCalendarScreen',Recurring:'dailyRecurringScreen',Reports:'dailyReportsScreen',Overview:'plannerInputScreen',Analytics:'plannerDashboardScreen',Horizons:'plannerHorizonScreen',History:'plannerHistoryScreen',Goals:'plannerGoalsScreen',Loans:'dashboardScreen',Payoff:'plannerScreen'};
+  const screenByLabel={Feed:'dailyEntryScreen',Summary:'dailySummaryScreen',Trends:mode==='daily'?'dailyTrendsScreen':'trendsScreen',Calendar:'dailyCalendarScreen',Recurring:'dailyRecurringScreen',Reports:'dailyReportsScreen',Overview:'plannerInputScreen',Spending:'plannerSpendScreen',Analytics:'plannerDashboardScreen',Horizons:'plannerHorizonScreen',History:'plannerHistoryScreen',Goals:'plannerGoalsScreen',Loans:'dashboardScreen',Payoff:'plannerScreen'};
   row.innerHTML=(groups[mode]||[]).map(([label])=>{const isActive=screenByLabel[label]===activeId;return `<button type="button" data-ft-tab="${label}" aria-label="${label}" aria-current="${isActive?'page':'false'}" class="px-3 py-2 rounded-xl border text-xs font-bold shrink-0 ${isActive?'bg-violet-600/30 border-violet-400/50 text-violet-100':'border-white/10 bg-white/5 text-slate-300'}">${label}</button>`}).join('');
   [...row.querySelectorAll('button')].forEach((b,i)=>b.addEventListener('click',()=>groups[mode][i][1]()));
 }
@@ -9543,7 +9550,7 @@ html,body{overscroll-behavior-y:none!important}
    Also: scroll-down never refreshes (document keeps scrollTop>=1 so WebView pull-to-refresh has nothing to grab) and a header refresh icon. */
 (function(){
  'use strict';
- const SCREENS={daily:['dailyEntryScreen','dailySummaryScreen','dailyTrendsScreen','dailyCalendarScreen','dailyRecurringScreen','dailyReportsScreen'],planner:['plannerInputScreen','plannerDashboardScreen','plannerHorizonScreen','plannerHistoryScreen','plannerGoalsScreen'],debt:['entryScreen','dashboardScreen','trendsScreen','plannerScreen']};
+ const SCREENS={daily:['dailyEntryScreen','dailySummaryScreen','dailyTrendsScreen','dailyCalendarScreen','dailyRecurringScreen','dailyReportsScreen'],planner:['plannerInputScreen','plannerDashboardScreen','plannerSpendScreen','plannerHorizonScreen','plannerHistoryScreen','plannerGoalsScreen'],debt:['entryScreen','dashboardScreen','trendsScreen','plannerScreen']};
  const $=id=>document.getElementById(id);
  const vis=id=>{const e=$(id);return !!e&&!e.classList.contains('hidden')&&getComputedStyle(e).display!=='none';};
  const guard=fn=>{try{return fn();}catch(e){console.warn('ft-back',e);}};
@@ -11929,4 +11936,67 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 #ftProfilePage .ft-prof-det{border-bottom:1px solid rgba(148,163,184,.11)}
 #ftProfilePage .ft-prof-det:last-child{border-bottom:0}
 </style>
+<style id="ft-spend-css">
+#plannerSpendScreen{padding-bottom:7rem}
+.fs-hint{font-size:11px;color:#94a3b8;padding:0 2px}
+.fs-m{border:1px solid rgba(100,116,139,.22);border-radius:20px;background:linear-gradient(145deg,rgba(12,28,52,.96),rgba(6,14,28,.98));overflow:hidden;margin-top:10px}
+.fs-mh{display:flex;align-items:center;gap:10px;padding:13px 14px;width:100%;text-align:left;color:#f1f5f9}
+.fs-mh b{font-size:15px;font-weight:900}
+.fs-mh small{display:block;font-size:10.5px;color:#94a3b8;margin-top:2px}
+.fs-tot{margin-left:auto;text-align:right;font-weight:900;font-size:15px;color:#fcd34d}
+.fs-dl{font-size:10px;font-weight:800;display:block}
+.fs-up{color:#fda4af}.fs-dn{color:#6ee7b7}
+.fs-mb{display:none;padding:0 10px 10px}.fs-m.open .fs-mb{display:block}
+.fs-m .chev{transition:transform .2s;color:#64748b;font-size:11px}.fs-m.open .chev{transform:rotate(180deg)}
+.fs-c{border-radius:14px;padding:9px 10px;margin-top:6px;background:rgba(255,255,255,.035);border:1px solid rgba(148,163,184,.1);user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fs-c:active{background:rgba(99,102,241,.12)}
+.fs-ct{display:flex;align-items:center;gap:9px}
+.fs-ci{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.fs-cn{flex:1;min-width:0;font-weight:800;font-size:12.5px;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs-ca{font-weight:900;font-size:13px;color:#fff;font-variant-numeric:tabular-nums}
+.fs-bar{height:5px;border-radius:5px;background:rgba(148,163,184,.15);margin-top:7px;overflow:hidden}.fs-bar i{display:block;height:100%;border-radius:5px}
+.fs-meta{display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;margin-top:5px}
+.fs-over{color:#fda4af;font-weight:800}
+.fs-subs{display:none;margin-top:8px;border-top:1px dashed rgba(148,163,184,.25);padding-top:6px}.fs-c.open .fs-subs{display:block}
+.fs-s{display:flex;align-items:center;gap:8px;font-size:11.5px;padding:5px 2px;color:#cbd5e1}
+.fs-s span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs-s em{font-style:normal;color:#64748b;font-size:10px}
+.fs-s b{font-variant-numeric:tabular-nums;color:#e2e8f0}
+.fs-empty{padding:22px;text-align:center;color:#64748b;font-size:12px}
+body.ft-light .fs-m{background:#fff;border-color:#dbe3ef}body.ft-light .fs-mh,body.ft-light .fs-cn,body.ft-light .fs-ca,body.ft-light .fs-s b{color:#0f172a}body.ft-light .fs-c{background:#f8fafc}
+</style>
+<script id="ft-spend">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>escapeHTML(String(s==null?'':s));
+const inr=n=>formatINR(Math.round((Number(n)||0)*100)/100);
+const open={}; // month key -> expanded, category key -> expanded (kept while the app is open)
+function monthKeys(){const cur=ftMonthKeyInTimezone(),[y,m]=cur.split('-').map(Number),out=[];for(let i=0;i<6;i++){const d=new Date(y,m-1-i,1);out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}return out}
+function data(){const by={};expenseRecords.forEach(r=>{if(!r||!r.date||ftTxType(r)!=='expense')return;const mk=String(r.date).slice(0,7),a=ftTxAmount(r);if(!(a>0))return;
+ const cat=String(r.category||'Uncategorised').trim()||'Uncategorised',sub=String(r.subcategory||'').trim()||'No subcategory';
+ const m=by[mk]||(by[mk]={total:0,cats:{}});m.total+=a;const c=m.cats[cat]||(m.cats[cat]={total:0,n:0,subs:{}});c.total+=a;c.n++;const s=c.subs[sub]||(c.subs[sub]={total:0,n:0});s.total+=a;s.n++});return by}
+window.ftRenderSpendMonths=function(){const host=$('ftSpendMonths');if(!host)return;const by=data(),keys=monthKeys(),cur=keys[0];
+ const budgetOf=(mk,cat)=>{const l=(typeof monthlyBudgets==='object'&&monthlyBudgets[mk])||[];const b=l.find(x=>normalizeCategoryKey(x.category)===normalizeCategoryKey(cat));return b?Number(b.requiredAmount??b.plannedAmount)||0:0};
+ let h='';
+ keys.forEach((mk,idx)=>{const m=by[mk]||{total:0,cats:{}},prev=by[keys[idx+1]],lab=new Date(mk+'-01T12:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  const cats=Object.keys(m.cats).map(k=>({k,...m.cats[k]})).sort((a,b)=>b.total-a.total);
+  let dl='';if(prev&&prev.total>0&&m.total>0){const p=(m.total-prev.total)/prev.total*100;dl=`<span class="fs-dl ${p>0?'fs-up':'fs-dn'}">${p>0?'▲':'▼'} ${Math.abs(p).toFixed(0)}% vs previous month</span>`}
+  const isOpen=open['m'+mk]!==undefined?open['m'+mk]:idx===0;
+  h+=`<div class="fs-m${isOpen?' open':''}" data-m="${mk}"><button type="button" class="fs-mh" data-act="month"><span><b>${lab}</b>${mk===cur?' <small style="display:inline">· so far</small>':''}<small>${cats.length} categor${cats.length===1?'y':'ies'}</small></span><span class="fs-tot">${inr(m.total)}${dl}</span><i class="fa-solid fa-chevron-down chev"></i></button><div class="fs-mb">`;
+  if(!cats.length)h+='<div class="fs-empty">No expenses recorded this month.</div>';
+  cats.forEach(c=>{const b=budgetOf(mk,c.k),col=(()=>{try{return getCategoryColor(c.k)}catch(e){return '#818cf8'}})(),ic=(()=>{try{return getCategoryIcon(c.k)}catch(e){return 'fa-tag'}})(),pct=m.total?c.total/m.total*100:0,key=mk+'|'+c.k,o=!!open['c'+key];
+   const subs=Object.keys(c.subs).map(k=>({k,...c.subs[k]})).sort((a,b)=>b.total-a.total);
+   h+=`<div class="fs-c${o?' open':''}" data-key="${esc(key)}" data-act="cat"><div class="fs-ct"><span class="fs-ci" style="background:${col}22;color:${col}"><i class="fa-solid ${ic}"></i></span><span class="fs-cn">${esc(c.k)}</span><span class="fs-ca">${inr(c.total)}</span></div>
+    <div class="fs-bar"><i style="width:${Math.min(100,pct).toFixed(1)}%;background:${col}"></i></div>
+    <div class="fs-meta"><span>${pct.toFixed(0)}% of month · ${c.n} entr${c.n===1?'y':'ies'}</span><span>${b?(c.total>b?`<span class="fs-over">${inr(c.total-b)} over budget ${inr(b)}</span>`:`budget ${inr(b)}`):'no budget'}</span></div>
+    <div class="fs-subs">${subs.map(s=>`<div class="fs-s"><span>${esc(s.k)} <em>${s.n}×</em></span><span><em>${(s.total/c.total*100).toFixed(0)}%</em></span><b>${inr(s.total)}</b></div>`).join('')}</div></div>`});
+  h+='</div></div>'});
+ host.innerHTML=h;};
+document.addEventListener('click',e=>{const host=$('ftSpendMonths');if(!host||!host.contains(e.target))return;
+ const mh=e.target.closest('[data-act=month]');if(mh){const m=mh.closest('.fs-m'),k='m'+m.dataset.m;open[k]=!m.classList.contains('open');m.classList.toggle('open',open[k]);return}
+ const c=e.target.closest('[data-act=cat]');if(!c)return;const now=Date.now();
+ if(c._t&&now-c._t<400){c._t=0;const o=!c.classList.contains('open');c.classList.toggle('open',o);open['c'+c.dataset.key]=o}else c._t=now;});
+})();
+</script>
 </body></html>
