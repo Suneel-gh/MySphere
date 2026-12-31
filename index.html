@@ -1513,7 +1513,6 @@ body { overscroll-behavior-y: none !important; }
             <button type="button" onclick="openNewBudgetEditor()" class="ft-budget-shortcut"><i class="fa-solid fa-layer-group text-violet-300"></i><span>Add category</span><i class="fa-solid fa-chevron-right ml-auto text-slate-500"></i></button>
             <button type="button" onclick="switchPlannerScreen('plannerHorizonScreen')" class="ft-budget-shortcut"><i class="fa-solid fa-calendar-days text-amber-300"></i><span>Horizon plans</span><i class="fa-solid fa-chevron-right ml-auto text-slate-500"></i></button>
             <button type="button" onclick="switchPlannerScreen('plannerSpendScreen')" class="ft-budget-shortcut"><i class="fa-solid fa-table-list text-sky-300"></i><span>Spending</span><i class="fa-solid fa-chevron-right ml-auto text-slate-500"></i></button>
-            <button type="button" onclick="ftOpenNww()" class="ft-budget-shortcut"><i class="fa-solid fa-scale-balanced text-amber-300"></i><span>Needs, wants &amp; waste</span><i class="fa-solid fa-chevron-right ml-auto text-slate-500"></i></button>
             <button type="button" onclick="switchPlannerScreen('plannerHistoryScreen')" class="ft-budget-shortcut"><i class="fa-solid fa-chart-line text-emerald-300"></i><span>History</span><i class="fa-solid fa-chevron-right ml-auto text-slate-500"></i></button>
           </div>
           <div class="rounded-3xl border border-violet-500/40 bg-gradient-to-br from-violet-950/90 via-indigo-950/80 to-slate-950 p-4 shadow-lg shadow-violet-950/20" aria-label="Monthly budget KPI dashboard">
@@ -1527,6 +1526,7 @@ body { overscroll-behavior-y: none !important; }
               <div class="rounded-2xl border border-white/5 bg-slate-950/70 p-3 min-w-0"><span class="text-[9px] sm:text-[10px] uppercase tracking-wide text-emerald-300 block">Paid till now</span><strong id="ftOverviewPaidTotal" class="block text-xs sm:text-sm font-black text-emerald-200 mt-1 break-words">₹0</strong></div>
             </div>
           </div>
+          <div id="ftNwwCard"></div>
           <div class="flex items-center justify-between gap-2 px-1 pt-1"><h3 class="text-xs font-extrabold tracking-wide text-slate-200">Category overview</h3></div>
         </section>
         <div class="flex items-center justify-between px-1">
@@ -12073,7 +12073,7 @@ function decorate(){const host=$('subcategoryManagerList'),sel=$('subcategoryMan
  const top=document.createElement('div');top.className='ftn-catrow';top.innerHTML='<div>Whole category <small>Spend with no subcategory, and subcategories you have not tagged. Dashed = suggested; tap to confirm.</small></div>'+chips(cat,'',resolve(cat,''));host.prepend(top);
  if(!host.__ftn){host.__ftn=1;host.addEventListener('click',onChip)}}
 if(typeof renderSubcategoryManagerList==='function'){const o=renderSubcategoryManagerList;window.renderSubcategoryManagerList=function(){const r=o.apply(this,arguments);try{decorate()}catch(e){console.warn('nww',e)}return r}}
-function onChip(e){const b=e.target.closest('.ftn-chip');if(!b)return;e.stopPropagation();setTag(b.dataset.c,b.dataset.s,b.dataset.t);try{decorate()}catch(_){}hint();if($('ftNww')&&$('ftNww').classList.contains('on'))render()}
+function onChip(e){const b=e.target.closest('.ftn-chip');if(!b)return;e.stopPropagation();setTag(b.dataset.c,b.dataset.s,b.dataset.t);try{decorate()}catch(_){}hint();try{card()}catch(_){}if($('ftNww')&&$('ftNww').classList.contains('on'))render()}
 /* --- hint under the subcategory field --- */
 function hint(){const sel=$('expSubcategory');if(!sel)return;let h=$('ftnHint');if(!h){h=document.createElement('div');h.id='ftnHint';sel.insertAdjacentElement('afterend',h)}
  let isExp=true;try{isExp=String(currentTransactionType||'').toLowerCase()==='expense'}catch(_){}
@@ -12086,7 +12086,7 @@ if(typeof refreshExpenseSubcategorySelect==='function'){const o=refreshExpenseSu
 const S={off:0,range:1};
 function keys6(){const cur=ftMonthKeyInTimezone(),[y,m]=cur.split('-').map(Number),out=[];for(let i=0;i<6;i++){const d=new Date(y,m-1-S.off-i,1);out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}return out}
 const mlab=key=>{const[y,m]=key.split('-').map(Number);return MON[m-1]+' '+String(y).slice(2)};
-function compute(K){const n=S.range,keys=K.slice(0,n),set=new Set(keys),t=load().tags,z=()=>({need:0,want:0,waste:0,saved:0,none:0});
+function compute(K,nn){const n=nn||S.range,keys=K.slice(0,n),set=new Set(keys),t=load().tags,z=()=>({need:0,want:0,waste:0,saved:0,none:0});
  const B=z(),M={};K.forEach(m=>M[m]=z());const subs={},waste=[];let income=0,sug=0;
  (Array.isArray(expenseRecords)?expenseRecords:[]).forEach(r=>{if(!r||!r.date)return;const m=String(r.date).slice(0,7);if(!(m in M))return;const ty=ftTxType(r),cat=String(r.category||'Uncategorised').trim(),a=ftTxAmount(r);if(!(a>0)||XF.test(cat))return;
   if(ty==='income'||ty==='inflow'){if(set.has(m))income+=a;return}
@@ -12122,11 +12122,23 @@ function render(){const root=$('ftNww');if(!root)return;const K=keys6(),D=comput
  h+='<p style="font-size:10.5px;color:#64748b;margin-top:14px;line-height:1.5">Tags belong to subcategories, so changing one recalculates your whole history. Transfers are left out. Savings and investments count as Saved, not spending. The 50/30 figures are a common rule of thumb for comparison, not advice.</p></div>';
  const sc=root.scrollTop;root.innerHTML=h;root.scrollTop=sc}
 function onClick(e){const b=e.target.closest('button[data-a]');if(!b)return onChip(e);const a=b.dataset.a,root=$('ftNww');
- if(a==='close'){root.classList.remove('on');return}
+ if(a==='close'){root.classList.remove('on');try{card()}catch(_){}return}
  if(a==='prev'){S.off++;return render()}if(a==='next'){if(S.off>0)S.off--;return render()}
  if(a==='r1'||a==='r3'||a==='r6'){S.range=Number(a.slice(1));return render()}
  if(a==='review'){root.classList.remove('on');try{openSubcategoryManager()}catch(_){}return}
  if(a==='edit'){root.classList.remove('on');try{editExpense(b.dataset.id)}catch(_){}}}
+function card(){const host=$('ftNwwCard');if(!host)return;const so=S.off;S.off=0;let D;try{D=compute(keys6(),1)}finally{S.off=so}
+ const B=D.B,spend=B.need+B.want+B.waste+B.none,K0=keys6()[0];
+ let h='<div onclick="ftOpenNww()" role="button" tabindex="0" style="cursor:pointer;border:1px solid rgba(251,191,36,.35);background:linear-gradient(135deg,rgba(60,40,10,.45),rgba(15,23,42,.85));border-radius:20px;padding:14px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#fcd34d">Needs · Wants · Waste</b><span style="font-size:11px;color:#94a3b8">'+mlab(K0)+' <i class="fa-solid fa-chevron-right"></i></span></div>';
+ if(!spend){h+='<div style="font-size:12px;color:#94a3b8;margin-top:8px">No spending recorded this month.</div></div>';host.innerHTML=h;return}
+ h+='<div style="display:flex;height:10px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.08);margin:10px 0">'+['need','want','waste','none'].map(t=>B[t]>0?'<div style="width:'+(B[t]/spend*100)+'%;background:'+COL[t]+'"></div>':'').join('')+'</div>';
+ h+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+['need','want','waste'].map(t=>'<div><div style="font-size:10px;font-weight:800;color:'+COL[t]+'">'+LAB[t].toUpperCase()+'</div><div style="font-size:15px;font-weight:900;color:#fff">'+inr(B[t])+'</div><div style="font-size:10px;color:#94a3b8">'+pc(B[t],spend)+'%</div></div>').join('')+'</div>';
+ if(B.none>0)h+='<div style="font-size:10.5px;color:#94a3b8;margin-top:8px">Untagged '+inr(B.none)+' · tap to tag</div>';
+ else if(D.sug>0)h+='<div style="font-size:10.5px;color:#94a3b8;margin-top:8px">Includes suggested tags · tap to review</div>';
+ host.innerHTML=h+'</div>'}
+window.ftRenderNwwCard=card;
+if(typeof renderBudgetPlanner==='function'){const o=renderBudgetPlanner;window.renderBudgetPlanner=function(){const r=o.apply(this,arguments);try{card()}catch(e){console.warn('nww card',e)}return r}}
+try{card()}catch(_){}
 window.ftOpenNww=function(){let r=$('ftNww');if(!r){r=document.createElement('div');r.id='ftNww';r.setAttribute('role','dialog');document.body.appendChild(r);r.addEventListener('click',onClick)}S.off=0;r.classList.add('on');render()};
 hint();
 })();
