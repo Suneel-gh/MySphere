@@ -1513,6 +1513,7 @@ body { overscroll-behavior-y: none !important; }
             <button type="button" onclick="openNewBudgetEditor()" class="ft-budget-shortcut"><i class="fa-solid fa-layer-group text-violet-300"></i><span>Add category</span><i class="fa-solid fa-chevron-right ml-auto text-slate-500"></i></button>
             <button type="button" onclick="switchPlannerScreen('plannerHorizonScreen')" class="ft-budget-shortcut"><i class="fa-solid fa-calendar-days text-amber-300"></i><span>Horizon plans</span><i class="fa-solid fa-chevron-right ml-auto text-slate-500"></i></button>
             <button type="button" onclick="switchPlannerScreen('plannerSpendScreen')" class="ft-budget-shortcut"><i class="fa-solid fa-table-list text-sky-300"></i><span>Spending</span><i class="fa-solid fa-chevron-right ml-auto text-slate-500"></i></button>
+            <button type="button" onclick="ftOpenNww()" class="ft-budget-shortcut"><i class="fa-solid fa-scale-balanced text-amber-300"></i><span>Needs, wants &amp; waste</span><i class="fa-solid fa-chevron-right ml-auto text-slate-500"></i></button>
             <button type="button" onclick="switchPlannerScreen('plannerHistoryScreen')" class="ft-budget-shortcut"><i class="fa-solid fa-chart-line text-emerald-300"></i><span>History</span><i class="fa-solid fa-chevron-right ml-auto text-slate-500"></i></button>
           </div>
           <div class="rounded-3xl border border-violet-500/40 bg-gradient-to-br from-violet-950/90 via-indigo-950/80 to-slate-950 p-4 shadow-lg shadow-violet-950/20" aria-label="Monthly budget KPI dashboard">
@@ -3448,6 +3449,7 @@ body { overscroll-behavior-y: none !important; }
             importJSONContent(JSON.stringify(cloudData), 'append', { skipCloudPush: true, quiet: true });
             // Keep optional planner data synced with the same authenticated portfolio.
             if (Array.isArray(cloudData.fintrackRecurring)) localStorage.setItem('fintrack_recurring_v1', JSON.stringify(cloudData.fintrackRecurring));
+            try { if (typeof ftNwwMergeFromCloud === 'function') ftNwwMergeFromCloud(cloudData.fintrackNww); } catch (_) {}
             if (Array.isArray(cloudData.fintrackGoals)) localStorage.setItem('fintrack_savings_goals_v1', JSON.stringify(cloudData.fintrackGoals));
             if (Array.isArray(cloudData.fintrackGuardrails)) localStorage.setItem('fintrack_guardrails_v1', JSON.stringify(cloudData.fintrackGuardrails));
             if (Array.isArray(cloudData.fintrackReceiptRegister)) localStorage.setItem('fintrack_receipt_register_v1', JSON.stringify(cloudData.fintrackReceiptRegister));
@@ -3514,6 +3516,7 @@ body { overscroll-behavior-y: none !important; }
           fintrackPersonalProfile: ftLoadPersonalProfile(),
           deletedExpenseIds: getDeletedExpenseIds(),
           fintrackRecurring: (() => { try { const v = JSON.parse(localStorage.getItem('fintrack_recurring_v1') || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } })(),
+          fintrackNww: (() => { try { return typeof ftNwwLoad === 'function' ? ftNwwLoad() : { tags: {}, updatedAt: 0 }; } catch (_) { return { tags: {}, updatedAt: 0 }; } })(),
           fintrackGoals: (() => { try { const v = JSON.parse(localStorage.getItem('fintrack_savings_goals_v1') || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } })(),
           fintrackGuardrails: (() => { try { const v = JSON.parse(localStorage.getItem('fintrack_guardrails_v1') || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } })(),
           fintrackReceiptRegister: (() => { try { const v = JSON.parse(localStorage.getItem('fintrack_receipt_register_v1') || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } })(),
@@ -6210,6 +6213,7 @@ body { overscroll-behavior-y: none !important; }
         monthlyBudgets, horizonBudgets, appConfig, firebaseWebConfig: JSON.parse(localStorage.getItem('firebase_web_config') || 'null'),
         deletedExpenseIds: getDeletedExpenseIds(),
         fintrackRecurring: (() => { try { const v = JSON.parse(localStorage.getItem('fintrack_recurring_v1') || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } })(),
+        fintrackNww: (() => { try { return typeof ftNwwLoad === 'function' ? ftNwwLoad() : { tags: {}, updatedAt: 0 }; } catch (_) { return { tags: {}, updatedAt: 0 }; } })(),
         fintrackGoals: (() => { try { const v = JSON.parse(localStorage.getItem('fintrack_savings_goals_v1') || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } })(),
         fintrackGuardrails: (() => { try { const v = JSON.parse(localStorage.getItem('fintrack_guardrails_v1') || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } })(),
         fintrackReceiptRegister: (() => { try { const v = JSON.parse(localStorage.getItem('fintrack_receipt_register_v1') || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } })(),
@@ -6326,6 +6330,7 @@ body { overscroll-behavior-y: none !important; }
       }
       if (data.appConfig && typeof data.appConfig === 'object') appConfig = mode === 'replace' ? { ...DEFAULT_APP_CONFIG, ...data.appConfig } : { ...appConfig, ...data.appConfig };
       if (Array.isArray(data.fintrackRecurring)) localStorage.setItem('fintrack_recurring_v1', JSON.stringify(data.fintrackRecurring));
+      try { if (data.fintrackNww && typeof ftNwwImport === 'function') ftNwwImport(data.fintrackNww); } catch (_) {}
       if (Array.isArray(data.fintrackGoals)) localStorage.setItem('fintrack_savings_goals_v1', JSON.stringify(data.fintrackGoals));
       if (Array.isArray(data.fintrackGuardrails)) localStorage.setItem('fintrack_guardrails_v1', JSON.stringify(data.fintrackGuardrails));
       if (Array.isArray(data.fintrackReceiptRegister)) localStorage.setItem('fintrack_receipt_register_v1', JSON.stringify(data.fintrackReceiptRegister));
@@ -11999,4 +12004,132 @@ document.addEventListener('click',e=>{const host=$('ftSpendMonths');if(!host||!h
  host.querySelectorAll('tr.sub').forEach(x=>{if(x.dataset.of===k)x.classList.toggle('show',o)})});
 })();
 </script>
+<style id="ft-nww-css">
+.ftn-chips{display:flex;gap:6px;margin-top:6px}
+.ftn-chip{font-size:10.5px;font-weight:800;padding:3px 11px;border-radius:999px;border:1px solid rgba(148,163,184,.4);background:transparent;color:#94a3b8;cursor:pointer}
+.ftn-chip.need.on{background:#34d399;border-color:#34d399;color:#052e1f}.ftn-chip.want.on{background:#fbbf24;border-color:#fbbf24;color:#3b2a00}.ftn-chip.waste.on{background:#fb7185;border-color:#fb7185;color:#4c0519}
+.ftn-chip.need.sug{border:1px dashed #34d399;color:#34d399}.ftn-chip.want.sug{border:1px dashed #fbbf24;color:#fbbf24}.ftn-chip.waste.sug{border:1px dashed #fb7185;color:#fb7185}
+.ftn-catrow{border:1px solid rgba(129,140,248,.35);background:rgba(99,102,241,.08);border-radius:12px;padding:8px 12px;font-size:12px;color:#e2e8f0}
+.ftn-catrow small{display:block;color:#94a3b8;font-size:10px;font-weight:500}
+#ftnHint{font-size:11px;color:#94a3b8;margin-top:6px}#ftnHint b{font-weight:900}
+#ftNww{position:fixed;inset:0;z-index:99990;background:#050914;overflow:auto;display:none;color:#e2e8f0}
+#ftNww.on{display:block}
+#ftNww .nw{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px 48px}
+#ftNww h2{font-size:20px;font-weight:900;color:#fff;display:flex;justify-content:space-between;align-items:center}
+#ftNww h4{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#94a3b8;margin:18px 0 8px}
+#ftNww .c{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:12px;font-size:12.5px;line-height:1.55}
+#ftNww .x{background:rgba(255,255,255,.1);border:0;color:#cbd5e1;border-radius:999px;width:32px;height:32px}
+#ftNww .nav{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:8px}
+#ftNww .nav button{background:rgba(255,255,255,.08);border:0;color:#e2e8f0;border-radius:10px;padding:6px 12px;font-weight:800;font-size:12px}
+#ftNww .nav button:disabled{opacity:.3}
+#ftNww .rg{display:flex;gap:6px;margin-top:10px}#ftNww .rg button{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#94a3b8;border-radius:10px;padding:6px;font-size:11.5px;font-weight:800}
+#ftNww .rg button.on{background:#6366f1;border-color:#6366f1;color:#fff}
+#ftNww .bar{display:flex;height:14px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.08);margin:10px 0}
+#ftNww .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#ftNww .tri .c{padding:10px}#ftNww .tri b.big{display:block;font-size:17px;font-weight:900;margin:2px 0}
+#ftNww .tri small{display:block;color:#94a3b8;font-size:10.5px;line-height:1.4}
+#ftNww .row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:12.5px;align-items:flex-start}
+#ftNww .row:last-child{border-bottom:0}#ftNww .row .a{font-weight:800;white-space:nowrap}
+#ftNww .row .n{min-width:0;overflow-wrap:anywhere}#ftNww .row small{color:#94a3b8;font-size:10.5px;display:block}
+#ftNww table{width:100%;border-collapse:collapse;font-size:11.5px}#ftNww th,#ftNww td{padding:6px 4px;text-align:right;border-bottom:1px solid rgba(255,255,255,.07)}
+#ftNww th:first-child,#ftNww td:first-child{text-align:left}#ftNww th{color:#94a3b8;font-weight:800;font-size:10.5px}
+#ftNww .btn{background:#6366f1;color:#fff;border:0;border-radius:12px;padding:8px 12px;font-weight:800;font-size:12px;margin-top:8px}
+#ftNww .lk{background:none;border:0;color:#a5b4fc;font-size:11px;font-weight:800;padding:0}
+body.ft-light #ftNww{background:#f1f5f9;color:#0f172a}body.ft-light #ftNww h2{color:#0f172a}body.ft-light #ftNww .c{background:#fff;border-color:#dbe3ef}
+</style>
+<script id="ft-nww">
+(function(){
+'use strict';
+const KEY='ft_nww_v1',$=id=>document.getElementById(id),esc=s=>escapeHTML(String(s==null?'':s));
+const LAB={need:'Need',want:'Want',waste:'Waste'},COL={need:'#34d399',want:'#fbbf24',waste:'#fb7185',saved:'#60a5fa',none:'#94a3b8'};
+const XF=/^(?:(?:internal|self|own|account|bank|wallet)[\s_-]*)?transfers?\b(?![\s_-]*fee)/i,SAVE=/^(saving|savings|investment)/i;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt=n=>{n=Math.round(n);return n>=10000000?(n/10000000).toFixed(1).replace(/\.0$/,'')+'Cr':n>=100000?(n/100000).toFixed(1).replace(/\.0$/,'')+'L':n.toLocaleString('en-IN')};
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const pc=(x,t)=>t>0?Math.round(x/t*100):0;
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return{tags:(v&&typeof v.tags==='object'&&v.tags&&!Array.isArray(v.tags))?v.tags:{},updatedAt:Number(v&&v.updatedAt)||0}}catch(_){return{tags:{},updatedAt:0}}}
+function save(o){o.updatedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(o));try{if(typeof pushAllDataToCloud==='function')pushAllDataToCloud()}catch(_){}}
+const k=(c,s)=>String(c||'').trim().toLowerCase()+'|'+String(s||'').trim().toLowerCase();
+const DEF={};
+[['need','petrol|diesel|bus|train|taxi / cab|auto|metro|parking|tolls|breakfast|lunch|dinner|groceries|electricity|water|gas|internet|mobile|maintenance|doctor|medicines|tests|hospital|dental|vision|school fees|college fees|books|courses|stationery|rent|cleaning|local transport|children|parents|family support|taxes|home loan|car loan|personal loan|education loan|credit card|other loan'],
+ ['want','snacks|ice cream|coffee / tea|restaurant|food delivery|clothing|electronics|online shopping|gifts|personal care|movies|games|events|subscriptions|hobbies|flights|hotels|holiday activities|salon|cosmetics|fitness|dth / cable'],
+ ['waste','late fees|bank charges|service fees']].forEach(([t,l])=>l.split('|').forEach(n=>DEF[n]=t));
+const CATD=[[/^(groceries|utilit|bills|health|medical|education|emi|fuel|transport|home|rent|family)/i,'need'],[/entertain|shopping|apparel|styling|travel|personal care/i,'want']];
+function resolve(c,s,tags){const t=tags||load().tags;c=String(c||'').trim();s=String(s||'').trim();
+ if(s&&t[k(c,s)])return{tag:t[k(c,s)],src:'you'};
+ if(t[k(c,'')])return{tag:t[k(c,'')],src:'you'};
+ if(s&&DEF[s.toLowerCase()])return{tag:DEF[s.toLowerCase()],src:'suggested'};
+ for(const r of CATD)if(r[0].test(c))return{tag:r[1],src:'suggested'};
+ return{tag:'',src:'none'}}
+function chips(c,s,cur,extra){return '<span class="ftn-chips"'+(extra?' style="'+extra+'"':'')+'>'+['need','want','waste'].map(t=>{const on=cur.tag===t;return '<button type="button" class="ftn-chip '+t+(on?(cur.src==='you'?' on':' sug'):'')+'" data-t="'+t+'" data-c="'+esc(c)+'" data-s="'+esc(s)+'" title="'+(on&&cur.src==='suggested'?'Suggested. Tap to confirm.':on?'Tap again to clear':'Mark as '+LAB[t])+'">'+LAB[t]+'</button>'}).join('')+'</span>'}
+function setTag(c,s,t){const o=load(),kk=k(c,s);if(o.tags[kk]===t)delete o.tags[kk];else o.tags[kk]=t;save(o)}
+window.ftNwwLoad=load;
+window.ftNwwResolve=resolve;
+window.ftNwwMergeFromCloud=window.ftNwwImport=function(c){try{if(!c||typeof c!=='object'||!c.tags||typeof c.tags!=='object')return;const l=load();if((Number(c.updatedAt)||0)>l.updatedAt)localStorage.setItem(KEY,JSON.stringify({tags:c.tags,updatedAt:Number(c.updatedAt)}))}catch(_){}};
+/* --- subcategory manager: tag chips per row --- */
+function decorate(){const host=$('subcategoryManagerList'),sel=$('subcategoryManagerCategory');if(!host||!sel||!sel.value)return;const cat=sel.value;
+ host.querySelectorAll('.ftn-chips,.ftn-catrow').forEach(x=>x.remove());
+ Array.from(host.children).forEach(row=>{const lab=row.querySelector('span');if(!lab)return;row.style.flexWrap='wrap';row.insertAdjacentHTML('beforeend',chips(cat,lab.textContent,resolve(cat,lab.textContent),'flex-basis:100%'))});
+ const top=document.createElement('div');top.className='ftn-catrow';top.innerHTML='<div>Whole category <small>Spend with no subcategory, and subcategories you have not tagged. Dashed = suggested; tap to confirm.</small></div>'+chips(cat,'',resolve(cat,''));host.prepend(top);
+ if(!host.__ftn){host.__ftn=1;host.addEventListener('click',onChip)}}
+if(typeof renderSubcategoryManagerList==='function'){const o=renderSubcategoryManagerList;window.renderSubcategoryManagerList=function(){const r=o.apply(this,arguments);try{decorate()}catch(e){console.warn('nww',e)}return r}}
+function onChip(e){const b=e.target.closest('.ftn-chip');if(!b)return;e.stopPropagation();setTag(b.dataset.c,b.dataset.s,b.dataset.t);try{decorate()}catch(_){}hint();if($('ftNww')&&$('ftNww').classList.contains('on'))render()}
+/* --- hint under the subcategory field --- */
+function hint(){const sel=$('expSubcategory');if(!sel)return;let h=$('ftnHint');if(!h){h=document.createElement('div');h.id='ftnHint';sel.insertAdjacentElement('afterend',h)}
+ let isExp=true;try{isExp=String(currentTransactionType||'').toLowerCase()==='expense'}catch(_){}
+ const cat=($('expCategory')||{}).value||'';if(!isExp||!cat){h.innerHTML='';return}
+ if(SAVE.test(cat)){h.innerHTML='Counts as <b style="color:'+COL.saved+'">Saved</b>, not spending.';return}
+ const r=resolve(cat,sel.value);h.innerHTML=r.tag?'Counts as <b style="color:'+COL[r.tag]+'">'+LAB[r.tag]+'</b>'+(r.src==='suggested'?' (suggested)':''):'Not tagged yet. It will show as <b>Untagged</b> in the analysis.'}
+['expCategory','expSubcategory'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',()=>setTimeout(hint,0))});
+if(typeof refreshExpenseSubcategorySelect==='function'){const o=refreshExpenseSubcategorySelect;window.refreshExpenseSubcategorySelect=function(){const r=o.apply(this,arguments);try{hint()}catch(_){}return r}}
+/* --- analysis screen --- */
+const S={off:0,range:1};
+function keys6(){const cur=ftMonthKeyInTimezone(),[y,m]=cur.split('-').map(Number),out=[];for(let i=0;i<6;i++){const d=new Date(y,m-1-S.off-i,1);out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}return out}
+const mlab=key=>{const[y,m]=key.split('-').map(Number);return MON[m-1]+' '+String(y).slice(2)};
+function compute(K){const n=S.range,keys=K.slice(0,n),set=new Set(keys),t=load().tags,z=()=>({need:0,want:0,waste:0,saved:0,none:0});
+ const B=z(),M={};K.forEach(m=>M[m]=z());const subs={},waste=[];let income=0,sug=0;
+ (Array.isArray(expenseRecords)?expenseRecords:[]).forEach(r=>{if(!r||!r.date)return;const m=String(r.date).slice(0,7);if(!(m in M))return;const ty=ftTxType(r),cat=String(r.category||'Uncategorised').trim(),a=ftTxAmount(r);if(!(a>0)||XF.test(cat))return;
+  if(ty==='income'||ty==='inflow'){if(set.has(m))income+=a;return}
+  if(!['expense','spent','outflow'].includes(ty))return;
+  const sub=String(r.subcategory||'').trim();let b,res=null;
+  if(SAVE.test(cat))b='saved';else{res=resolve(cat,sub,t);b=res.tag||'none'}
+  M[m][b]+=a;if(!set.has(m))return;B[b]+=a;
+  if(res&&res.src==='suggested')sug+=a;
+  if(res){const key=cat+'|'+sub,o=subs[key]||(subs[key]={c:cat,s:sub,b,src:res.src,a:0});o.a+=a}
+  if(b==='waste')waste.push(r)});
+ return{keys,B,M,subs:Object.values(subs),waste:waste.sort((x,y)=>ftTxAmount(y)-ftTxAmount(x)),income,sug}}
+function list(subs,b,limit){const l=subs.filter(x=>x.b===b).sort((x,y)=>y.a-x.a).slice(0,limit);if(!l.length)return '<div class="row"><span style="color:#94a3b8">Nothing here for this period.</span></div>';
+ return l.map(x=>'<div class="row"><div class="n">'+esc(x.c)+(x.s?' · '+esc(x.s):'')+'<small>'+(x.src==='suggested'?'suggested tag':x.src==='you'?'your tag':'not tagged')+'</small>'+chips(x.c,x.s,{tag:x.src==='none'?'':x.b,src:x.src})+'</div><span class="a">'+inr(x.a)+'</span></div>').join('')}
+function render(){const root=$('ftNww');if(!root)return;const K=keys6(),D=compute(K),B=D.B,spend=B.need+B.want+B.waste+B.none;
+ const lblRange=S.range===1?mlab(K[0]):mlab(K[S.range-1])+' to '+mlab(K[0]);
+ const card=(t,g)=>'<div class="c"><span style="color:'+COL[t]+';font-weight:900;font-size:11px">'+LAB[t].toUpperCase()+'</span><b class="big">'+inr(B[t])+'</b><small>'+pc(B[t],spend)+'% of spending'+(D.income>0?'<br>'+pc(B[t],D.income)+'% of income':'')+'<br>'+g+'</small></div>';
+ let h='<div class="nw"><h2>Needs, wants &amp; waste<button class="x" data-a="close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></h2>';
+ h+='<div class="nav"><button data-a="prev" aria-label="Earlier">‹</button><b>'+esc(lblRange)+'</b><button data-a="next" '+(S.off===0?'disabled':'')+' aria-label="Later">›</button></div>';
+ h+='<div class="rg">'+[1,3,6].map(n=>'<button data-a="r'+n+'" class="'+(S.range===n?'on':'')+'">'+(n===1?'Month':n+' months')+'</button>').join('')+'</div>';
+ if(!spend&&!B.saved){h+='<div class="c" style="margin-top:14px">No spending recorded for this period.</div></div>';root.innerHTML=h;return}
+ h+='<div class="c" style="margin-top:14px"><b style="font-size:13px">Spent '+inr(spend)+'</b>'+(B.saved?' <span style="color:#94a3b8">· Saved '+inr(B.saved)+'</span>':'')+(D.income>0?' <span style="color:#94a3b8">· Income '+inr(D.income)+'</span>':'');
+ h+='<div class="bar">'+['need','want','waste','none'].map(t=>B[t]>0?'<div style="width:'+(B[t]/spend*100)+'%;background:'+COL[t]+'"></div>':'').join('')+'</div>';
+ const top=D.subs.filter(x=>x.b==='waste').sort((x,y)=>y.a-x.a)[0];
+ h+='<div style="color:#cbd5e1">'+(B.waste>0?'Waste is <b style="color:'+COL.waste+'">'+inr(B.waste)+'</b> ('+pc(B.waste,spend)+'% of spending)'+(top?', mostly '+esc(top.s||top.c)+' '+inr(top.a):'')+'. ':'No waste recorded. ')+(D.income>0?'Wants are '+pc(B.want,D.income)+'% of income against a common 30% guide. ':'')+'</div></div>';
+ h+='<div class="tri" style="margin-top:8px">'+card('need','guide: up to 50% of income')+card('want','guide: up to 30% of income')+card('waste','aim: as low as possible')+'</div>';
+ if(B.none>0)h+='<div class="c" style="margin-top:8px"><b style="color:'+COL.none+'">Untagged '+inr(B.none)+'</b> ('+pc(B.none,spend)+'% of spending) is not in any group yet. Tag it below.</div>';
+ if(D.sug>0)h+='<div class="c" style="margin-top:8px">'+inr(D.sug)+' ('+pc(D.sug,spend)+'% of spending) uses <b>suggested</b> tags (dashed). Tap a tag to confirm or change it. Changes apply to all past months.<br><button class="btn" data-a="review">Review all tags</button></div>';
+ h+='<h4>Biggest wants</h4><div class="c">'+list(D.subs,'want',6)+'</div>';
+ h+='<h4>Waste</h4><div class="c">'+list(D.subs,'waste',6)+'</div>';
+ if(B.none>0)h+='<h4>Untagged</h4><div class="c">'+list(D.subs,'none',6)+'</div>';
+ if(D.waste.length){h+='<h4>Largest waste entries</h4><div class="c">'+D.waste.slice(0,5).map(r=>'<div class="row"><div class="n">'+esc(r.note||r.subcategory||r.category)+'<small>'+esc(String(r.date).slice(0,10))+' · '+esc(r.category)+(r.subcategory?' · '+esc(r.subcategory):'')+'</small><button class="lk" data-a="edit" data-id="'+esc(r.id)+'">Open entry</button></div><span class="a">'+inr(ftTxAmount(r))+'</span></div>').join('')+'</div>'}
+ h+='<h4>Last 6 months</h4><div class="c" style="padding:8px"><table><thead><tr><th></th>'+K.map(m=>'<th>'+mlab(m)+'</th>').join('')+'</tr></thead><tbody>'+['need','want','waste','none','saved'].map(t=>{if(!K.some(m=>D.M[m][t]>0))return '';return '<tr><td style="color:'+COL[t]+';font-weight:800">'+(t==='none'?'Untagged':t==='saved'?'Saved':LAB[t])+'</td>'+K.map(m=>{const v=D.M[m][t];return '<td'+(t==='waste'&&v>0?' style="color:'+COL.waste+';font-weight:800"':'')+'>'+(v?fmt(v):'–')+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
+ h+='<p style="font-size:10.5px;color:#64748b;margin-top:14px;line-height:1.5">Tags belong to subcategories, so changing one recalculates your whole history. Transfers are left out. Savings and investments count as Saved, not spending. The 50/30 figures are a common rule of thumb for comparison, not advice.</p></div>';
+ const sc=root.scrollTop;root.innerHTML=h;root.scrollTop=sc}
+function onClick(e){const b=e.target.closest('button[data-a]');if(!b)return onChip(e);const a=b.dataset.a,root=$('ftNww');
+ if(a==='close'){root.classList.remove('on');return}
+ if(a==='prev'){S.off++;return render()}if(a==='next'){if(S.off>0)S.off--;return render()}
+ if(a==='r1'||a==='r3'||a==='r6'){S.range=Number(a.slice(1));return render()}
+ if(a==='review'){root.classList.remove('on');try{openSubcategoryManager()}catch(_){}return}
+ if(a==='edit'){root.classList.remove('on');try{editExpense(b.dataset.id)}catch(_){}}}
+window.ftOpenNww=function(){let r=$('ftNww');if(!r){r=document.createElement('div');r.id='ftNww';r.setAttribute('role','dialog');document.body.appendChild(r);r.addEventListener('click',onClick)}S.off=0;r.classList.add('on');render()};
+hint();
+})();
+</script>
+
 </body></html>
