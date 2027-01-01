@@ -2673,9 +2673,11 @@ body { overscroll-behavior-y: none !important; }
           const rootAtTop=(root.scrollTop||window.scrollY||0)<=1;
           // On modal surfaces, contain the top-edge gesture even when WebView
           // ignores CSS overscroll-behavior. Ordinary list scroll remains native.
-          if(visibleModal || rootAtTop) e.preventDefault();
+          /* No preventDefault: a blocking touchmove listener makes every scroll wait for the main thread.
+             Pull-to-refresh is stopped by overscroll-behavior (html, body and modal/page surfaces) instead. */
+          void visibleModal; void rootAtTop;
         }
-      },{capture:true,passive:false});
+      },{capture:true,passive:true});
       const reset=()=>{active=false;startTarget=null;};
       document.addEventListener('touchend',reset,{capture:true,passive:true});
       document.addEventListener('touchcancel',reset,{capture:true,passive:true});
@@ -8886,9 +8888,9 @@ function decisionScore(parts){return Math.round((parts.urgency*30+parts.impact*2
   main.addEventListener('touchstart',e=>{const t=e.touches&&e.touches[0];if(!t)return;startY=t.clientY;startX=t.clientX;},{passive:true});
   main.addEventListener('touchmove',e=>{const t=e.touches&&e.touches[0];if(!t)return;const dy=t.clientY-startY,dx=t.clientX-startX;const atTop=main.scrollTop<=0,atBottom=main.scrollTop+main.clientHeight>=main.scrollHeight-1;
    // Stop only vertical overscroll at the content boundaries; retain normal in-page scrolling.
-   if(Math.abs(dy)>Math.abs(dx)&&((atTop&&dy>0)||(atBottom&&dy<0)))e.preventDefault();
-  },{passive:false});
-  main.addEventListener('wheel',e=>{const atTop=main.scrollTop<=0,atBottom=main.scrollTop+main.clientHeight>=main.scrollHeight-1;if((atTop&&e.deltaY<0)||(atBottom&&e.deltaY>0))e.preventDefault()},{passive:false});
+   void atTop;void atBottom;void dx;void dy;
+  },{passive:true});
+  main.addEventListener('wheel',e=>{const atTop=main.scrollTop<=0,atBottom=main.scrollTop+main.clientHeight>=main.scrollHeight-1;void atTop;void atBottom},{passive:true});
  })();
  </script>
 <script id="ft-money-overview">
@@ -9665,7 +9667,7 @@ html,body{overscroll-behavior-y:none!important}
  let nt=0;
  function nudge(){const r=document.scrollingElement||document.documentElement;if(r&&r.scrollTop<1&&r.scrollHeight>r.clientHeight+3)r.scrollTop=1;}
  window.addEventListener('scroll',()=>{clearTimeout(nt);nt=setTimeout(nudge,160);},{passive:true});
- setTimeout(nudge,300);setInterval(nudge,1500);
+ setTimeout(nudge,300);
 
  // ---- refresh icon
  window.ftRefreshApp=async function(){
@@ -10817,7 +10819,7 @@ body.ft-light #ftPersistentNav.ft-bottom-nav{background:linear-gradient(180deg,r
  transition:transform .5s cubic-bezier(.3,1.35,.5,1),width .4s cubic-bezier(.3,1.2,.5,1),opacity .25s}
 .ftg-glide.on{opacity:1}
 .ftg-glide:after{content:"";position:absolute;left:16%;right:16%;bottom:-2px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#c4b5fd 30%,#a5f3fc 70%,transparent);box-shadow:0 0 12px 1px #a78bfa,0 0 24px #7c3aed}
-.ftg-glide:before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-120%);animation:ftgSheen 4.5s ease-in-out infinite 1s}
+.ftg-glide:before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-120%);animation:ftgSheen 4.5s ease-in-out 1s 3}
 @keyframes ftgSheen{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 #ftPersistentNav .ft-nav-btn{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;-webkit-tap-highlight-color:transparent}
 #ftPersistentNav .ft-nav-btn i{transition:transform .45s cubic-bezier(.3,1.6,.5,1),color .25s,filter .3s}
@@ -12195,6 +12197,10 @@ hint();
 /* perf + gesture containment */
 .aurora-orb{animation:none!important}
 html,body{overscroll-behavior-y:none}
+[id$="Modal"],[id$="Page"],#ftAIChat .ftai-main{overscroll-behavior-y:contain}
+/* Background blur on ~100 in-flow cards is the main scroll cost on phones: keep it only on the fixed header, bottom nav and overlays. */
+.glass-card,.ft-home-card,.ft-budget-shortcut,.ft-dashboard-category-card,.bento-hero-vault,.ftq-card,[class*="bento-tile-"]{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.glass-card{transition:border-color .28s,transform .28s,background-color .28s}
 </style>
 <script id="ft-noptr">
 (function(){
