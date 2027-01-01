@@ -10942,7 +10942,7 @@ function projData(){
  return {d,hist,fut,tiles,delta:m30&&m30.v>0?(d.liquid-m30.v)/m30.v*100:null,F};
 }
 function projHtml(P){
- const W=340,Ht=150,pl=4,pr=4,pt=26,pb=10,H=P.hist.length-1,F=P.F,n=H+F;
+ const W=340,Ht=108,pl=4,pr=4,pt=26,pb=10,H=P.hist.length-1,F=P.F,n=H+F;
  const all=P.hist.map(x=>x.v).concat(P.fut.map(x=>x.v));let lo=Math.min(...all),hi=Math.max(...all);if(hi-lo<1){hi+=1;lo-=1;}const padv=(hi-lo)*.12;lo-=padv;hi+=padv;
  const X=i=>pl+(i)/(n)*(W-pl-pr),Y=v=>pt+(1-(v-lo)/(hi-lo))*(Ht-pt-pb);
  const hp=P.hist.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x.v).toFixed(1)).join(' ');
@@ -10976,7 +10976,7 @@ function renderProj(){
  const svg=$('fpSvg'),all=P.hist.concat(P.fut.slice(1)),n=all.length-1,W=340,pl=4,pr=4;
  const lo0=Math.min(...all.map(x=>x.v)),hi0=Math.max(...all.map(x=>x.v));
  const rl=$('fpRl'),rv=$('fpRv'),cur=$('fpCur'),cl=$('fpCl'),cd=$('fpCd');
- const Ht=150,pt=26,pb=10;let lo=lo0,hi=hi0;if(hi-lo<1){hi+=1;lo-=1;}const pv=(hi-lo)*.12;lo-=pv;hi+=pv;
+ const Ht=108,pt=26,pb=10;let lo=lo0,hi=hi0;if(hi-lo<1){hi+=1;lo-=1;}const pv=(hi-lo)*.12;lo-=pv;hi+=pv;
  const move=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;let i=Math.round((x-pl)/(W-pl-pr)*n);i=Math.max(0,Math.min(n,i));const p=all[i],px=pl+i/n*(W-pl-pr),py=pt+(1-(p.v-lo)/(hi-lo))*(Ht-pt-pb);
   cur.style.display='';cl.setAttribute('x1',px);cl.setAttribute('x2',px);cd.setAttribute('cx',px);cd.setAttribute('cy',py);rl.textContent=lab(p.k)+(i>P.hist.length-1?' · projected':'');rv.textContent=inr(p.v);};
  const end=()=>{cur.style.display='none';const l=P.fut[P.fut.length-1];rl.textContent=lab(l.k)+' · projected';rv.textContent=inr(l.v);};
@@ -12144,4 +12144,21 @@ hint();
 })();
 </script>
 
+<style id="ft-sumc-css">
+/* compact Spend > Summary */
+#ftProj{padding:12px 14px!important;border-radius:20px!important}
+#ftProj .fp-top>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
+#ftProj .fp-l{flex-basis:100%;font-size:10.5px}
+#ftProj .fp-bal{font-size:24px;margin-top:0}
+#ftProj .fp-chip{margin-top:0;padding:2px 8px;font-size:10.5px}
+#ftProj .fp-vs{margin-left:0;font-size:10px}
+#ftProj .fp-tiles{gap:6px;margin-top:8px}
+#ftProj .fp-t{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:6px 10px;border-radius:12px}
+#ftProj .fp-t span{font-size:10px}#ftProj .fp-t b{font-size:13px;margin:0}
+#ftProj .fp-leg{gap:10px;font-size:10px;margin-top:2px}
+#ftProj .fp-read{margin-top:4px;font-size:11px}#ftProj .fp-read b{font-size:16px}
+#ftProj .fp-hint{font-size:9.5px;margin-top:4px;line-height:1.35}
+#dailySummaryScreen .bento-tile-emerald>div:nth-child(1),#dailySummaryScreen .bento-tile-emerald>div:nth-child(2){display:none}
+#dailySummaryScreen .bento-tile-emerald>div.grid{margin-top:0!important;padding-top:0!important;border-top:0!important}
+</style>
 </body></html>
