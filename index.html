@@ -5153,7 +5153,7 @@ body { overscroll-behavior-y: none !important; }
           <div class="flex justify-between items-start">
             <div>
               <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-white">${item.category}</span>
+                <span class="text-xs font-bold text-white">${escapeHTML(item.category)}</span>
                 <span class="text-[9px] font-bold px-2 py-0.5 rounded-full border ${badgeClass} font-mono-val">${completionPct}% used</span>
               </div>
               <span class="text-[11px] text-slate-400 mt-1 block">
@@ -5619,10 +5619,10 @@ body { overscroll-behavior-y: none !important; }
         itemEl.innerHTML = `
           <div>
             <div class="flex items-center gap-1.5">
-              <span class="font-bold text-white text-xs">${row.metric}</span>
+              <span class="font-bold text-white text-xs">${escapeHTML(row.metric)}</span>
               ${row.isAutoProjected ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Auto</span>` : ''}
             </div>
-            <span class="text-[10px] text-slate-400">${row.category} • EMI: ${formatINR(row.emi)} • <b class="text-amber-300 font-mono-val">${row.monthsLeft} mos left</b></span>
+            <span class="text-[10px] text-slate-400">${escapeHTML(row.category)} • EMI: ${formatINR(row.emi)} • <b class="text-amber-300 font-mono-val">${row.monthsLeft} mos left</b></span>
           </div>
           <div class="flex items-center gap-2 text-right">
             <span class="font-black text-slate-100 text-sm mr-1 font-mono-val">${formatINR(row.balance)}</span>
@@ -5858,8 +5858,8 @@ body { overscroll-behavior-y: none !important; }
           card.innerHTML = `
             <div class="flex justify-between items-start">
               <div>
-                <span class="text-xs font-bold text-white block">${item.metric}</span>
-                <span class="text-[11px] text-slate-400">${item.category} • Balance: <b class="text-slate-200 font-mono-val">${formatINR(item.balance)}</b></span>
+                <span class="text-xs font-bold text-white block">${escapeHTML(item.metric)}</span>
+                <span class="text-[11px] text-slate-400">${escapeHTML(item.category)} • Balance: <b class="text-slate-200 font-mono-val">${formatINR(item.balance)}</b></span>
               </div>
               <span class="text-[10px] text-slate-400 bg-slate-800 px-2 py-0.5 rounded-full border border-slate-700 font-mono-val">${item.rate}% APR</span>
             </div>
@@ -5988,14 +5988,14 @@ body { overscroll-behavior-y: none !important; }
         row.className = "p-2.5 rounded-xl bg-slate-900 border border-slate-700 flex justify-between items-center text-xs";
         row.innerHTML = `
           <div>
-            <span class="font-bold text-white block">${acc.name}</span>
+            <span class="font-bold text-white block">${escapeHTML(acc.name)}</span>
             <span class="text-[10px] text-slate-400">Starting: ${formatINR(acc.initialBalance)}</span>
           </div>
           <div class="flex items-center gap-1">
             <button type="button" onclick="moveAccount(${idx}, 'top')" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px]">Top</button>
             <button type="button" onclick="moveAccount(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-6 h-6 rounded bg-slate-800 border border-slate-700 disabled:opacity-30">▲</button>
             <button type="button" onclick="moveAccount(${idx}, 1)" ${idx === accountsList.length - 1 ? 'disabled' : ''} class="w-6 h-6 rounded bg-slate-800 border border-slate-700 disabled:opacity-30">▼</button>
-            <button type="button" onclick="deleteAccount('${acc.name}')" class="text-rose-400 hover:text-rose-300 ml-1.5 cursor-pointer"><i class="fa-solid fa-trash-can text-xs"></i></button>
+            <button type="button" onclick="deleteAccount('${escapeHTML(String(acc.name).replace(/\\/g,'\\\\').replace(/'/g,"\\'"))}')" class="text-rose-400 hover:text-rose-300 ml-1.5 cursor-pointer"><i class="fa-solid fa-trash-can text-xs"></i></button>
           </div>
         `;
         container.appendChild(row);
@@ -12264,7 +12264,7 @@ const XF=/^(?:(?:internal|self|own|account|bank|wallet)[\s_-]*)?transfers?\b(?![
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN'),pc=(x,t)=>t>0?Math.round(x/t*100):0;
 const nk=m=>String(m||'').toLowerCase().replace(/[^a-z0-9\u0900-\u0dff ]/g,'').replace(/\s+/g,' ').trim();
-const S={off:0,range:1,view:'cat',open:new Set(),all:false};
+const S={off:0,range:1,view:'cat',open:new Set(),all:false,sel:new Set(),nn:'',pend:false,undo:null,msg:''};
 function spendRecords(){return (Array.isArray(expenseRecords)?expenseRecords:[]).filter(r=>{if(!r||!r.date)return false;if(!['expense','spent','outflow'].includes(ftTxType(r)))return false;const c=String(r.category||'').trim();return ftTxAmount(r)>0&&!XF.test(c)&&!SAVE.test(c)})}
 /* merchant suggestions in the form */
 function fillList(){const dl=$('ftMerchantList');if(!dl)return;const f={};(Array.isArray(expenseRecords)?expenseRecords:[]).forEach(r=>{const m=String(r&&r.merchant||'').trim();if(!m)return;const k=nk(m);if(!k)return;const o=f[k]||(f[k]={n:0,v:{}});o.n++;o.v[m]=(o.v[m]||0)+1});
@@ -12294,26 +12294,57 @@ function topHtml(D){const l=Object.entries(D.mers).sort((a,b)=>b[1].a-a[1].a),li
  let h=l.slice(0,lim).map(([k,X],i)=>{const open=S.open.has('m:'+k),top=Object.entries(X.cs).sort((a,b)=>b[1]-a[1]);
   return '<button class="tr'+(open?' open':'')+'" data-k="m:'+esc(k)+'"><div class="h"><span><i class="ch fa-solid fa-chevron-right"></i>'+(i+1)+'. '+esc(X.l)+'</span><b>'+inr(X.a)+'</b></div>'+bar(pc(X.a,l[0][1].a))+'<div class="mm">'+X.n+(X.n===1?' visit':' visits')+' · '+inr(X.a/X.n)+' per visit · '+pc(X.a,D.total)+'% of spending</div>'+(open?top.slice(0,5).map(([c,a])=>'<div class="mm" style="display:flex;justify-content:space-between;padding:3px 0 0 14px"><span>'+esc(c.replace(/ · $/,''))+'</span><span>'+inr(a)+'</span></div>').join(''):'')+'</button>'}).join('');
  if(l.length>15)h+='<button class="lk" data-a="all" style="margin-top:8px">'+(S.all?'Show top 15':'Show all '+l.length+' merchants')+'</button>';return h}
+
+function allMerchants(){const g={};(Array.isArray(expenseRecords)?expenseRecords:[]).forEach(r=>{if(!r)return;const m=String(r.merchant||'').replace(/\s+/g,' ').trim();if(!m)return;const k=nk(m);if(!k)return;const o=g[k]||(g[k]={k,sp:{},n:0,a:0});o.sp[m]=(o.sp[m]||0)+1;o.n++;o.a+=ftTxAmount(r)||0});return Object.values(g).sort((a,b)=>b.n-a.n||a.k.localeCompare(b.k))}
+function bestName(list){const sp={};list.forEach(o=>{if(!S.sel.has(o.k))return;Object.entries(o.sp).forEach(([m,c])=>{sp[m]=(sp[m]||0)+c})});const e=Object.entries(sp).sort((a,b)=>b[1]-a[1]);return e.length?e[0][0]:''}
+const cleanName=v=>String(v||'').replace(/\s+/g,' ').trim().slice(0,40);
+function manageHtml(){const list=allMerchants();let h='';
+ if(S.msg){h+='<div class="c" style="margin-top:12px;border-color:rgba(52,211,153,.4)">'+esc(S.msg)+(S.undo?' <button class="lk" data-a="undo" style="margin-left:6px">Undo</button>':'')+'</div>'}
+ h+='<h4>Fix merchant names</h4><div class="c" style="padding:4px 12px">';
+ if(!list.length)h+='<div class="row"><span style="color:#94a3b8">No merchant names saved yet.</span></div>';
+ list.slice(0,300).forEach(o=>{const on=S.sel.has(o.k),sp=Object.entries(o.sp).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),name=sp[0];
+  h+='<button class="row mrw'+(on?' on':'')+'" data-s="'+esc(o.k)+'" style="width:100%;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.07);color:inherit;text-align:left"><span class="n"><i class="fa-regular '+(on?'fa-square-check':'fa-square')+'" style="margin-right:8px;color:'+(on?'#a5b4fc':'#64748b')+'"></i><b>'+esc(name)+'</b><small>'+o.n+(o.n===1?' entry':' entries')+(sp.length>1?' · also typed as '+esc(sp.slice(1).join(', ')):'')+'</small></span><span class="a">'+inr(o.a)+'</span></button>'});
+ h+='</div>';
+ if(list.length>300)h+='<p style="font-size:10.5px;color:#64748b">Showing the 300 most used names.</p>';
+ if(S.sel.size){const ents=list.filter(o=>S.sel.has(o.k)),cnt=ents.reduce((t,o)=>t+o.n,0),nm=cleanName(S.nn),nkk=nk(nm),other=list.find(o=>!S.sel.has(o.k)&&o.k===nkk);
+  h+='<div class="c" style="margin-top:12px;position:sticky;bottom:8px;background:#0f172a;border-color:rgba(165,180,252,.4)"><b>'+(S.sel.size===1?'Rename':'Merge '+S.sel.size+' names into one')+'</b> <span style="color:#94a3b8">('+cnt+(cnt===1?' entry':' entries')+')</span><input id="merNew" value="'+esc(S.nn)+'" maxlength="40" placeholder="New name" style="width:100%;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:14px">';
+  if(other)h+='<div style="color:#fbbf24;font-size:11px;margin-top:6px">"'+esc(Object.keys(other.sp)[0])+'" already exists ('+other.n+' entries). They will be merged into this name too.</div>';
+  h+=(S.pend?'<div style="font-size:11.5px;margin-top:8px;color:#fde68a">This changes the merchant on '+(cnt+(other?other.n:0))+' entries. Amounts, dates, categories and accounts are not touched. A restore point is saved first.</div><button class="btn" data-a="apply2">Confirm change</button> <button class="lk" data-a="cancel" style="margin-left:8px">Cancel</button>':'<button class="btn" data-a="apply"'+(nm?'':' disabled style="opacity:.4"')+'>Apply</button> <button class="lk" data-a="clr" style="margin-left:8px">Clear selection</button>')+'</div>'}
+ else if(list.length)h+='<p style="font-size:10.5px;color:#64748b;margin-top:12px;line-height:1.5">Tick one name to rename it everywhere, or tick several spellings (for example McD and McDonalds) to merge them into one name.</p>';
+ return h}
+function applyChange(){const list=allMerchants(),nm=cleanName(S.nn);if(!nm||!S.sel.size)return;const keys=new Set(S.sel),nkk=nk(nm);if(!nkk)return;if(list.some(o=>o.k===nkk))keys.add(nkk);
+ try{if(typeof ftSnap==='function')ftSnap('Before merchant rename',true)}catch(_){}
+ const undo=[];expenseRecords.forEach(r=>{if(!r||!r.merchant)return;const cur=String(r.merchant).replace(/\s+/g,' ').trim();if(keys.has(nk(cur))&&String(r.merchant)!==nm){undo.push([r,r.merchant]);r.merchant=nm}});
+ if(undo.length){saveExpenseStorage();try{if(typeof renderExpenseHistoryTable==='function')renderExpenseHistoryTable()}catch(_){}}
+ S.undo=undo.length?undo:null;S.msg=undo.length?'Renamed '+undo.length+(undo.length===1?' entry':' entries')+' to "'+nm+'".':'Nothing to change.';S.sel=new Set();S.nn='';S.pend=false}
+function undoChange(){if(!S.undo)return;S.undo.forEach(([r,old])=>{r.merchant=old});saveExpenseStorage();try{if(typeof renderExpenseHistoryTable==='function')renderExpenseHistoryTable()}catch(_){}S.msg='Restored '+S.undo.length+' entries.';S.undo=null}
 function render(){const root=$('ftMer');if(!root)return;const K=monthKeys(),D=compute();
  const lbl=S.range===1?mlab(K[0]):mlab(K[K.length-1])+' to '+mlab(K[0]);
  let h='<div class="nw"><h2>Spending by merchant<button class="x" data-a="close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></h2>';
  h+='<div class="nav"><button data-a="prev" aria-label="Earlier">‹</button><b>'+esc(lbl)+'</b><button data-a="next" '+(S.off===0?'disabled':'')+' aria-label="Later">›</button></div>';
  h+='<div class="rg">'+[1,3,6,12].map(n=>'<button data-a="r'+n+'" class="'+(S.range===n?'on':'')+'">'+(n===1?'Month':n===12?'Year':n+' months')+'</button>').join('')+'</div>';
- h+='<div class="seg"><button data-a="vcat" class="'+(S.view==='cat'?'on':'')+'">By category</button><button data-a="vtop" class="'+(S.view==='top'?'on':'')+'">Top merchants</button></div>';
+ h+='<div class="seg"><button data-a="vcat" class="'+(S.view==='cat'?'on':'')+'">By category</button><button data-a="vtop" class="'+(S.view==='top'?'on':'')+'">Top merchants</button><button data-a="vfix" class="'+(S.view==='fix'?'on':'')+'">Fix names</button></div>';
+ if(S.view==='fix'){h+=manageHtml()+'</div>';const sc0=root.scrollTop;root.innerHTML=h;root.scrollTop=sc0;return}
  if(!D.total){h+='<div class="c" style="margin-top:14px">No spending recorded for this period.</div></div>';root.innerHTML=h;return}
  h+='<div class="c" style="margin-top:12px"><b>Spent '+inr(D.total)+'</b><br><span style="color:#94a3b8">'+pc(D.withM,D.total)+'% ('+inr(D.withM)+') has a merchant name. The rest shows as "No merchant name".</span></div>';
  h+='<h4>'+(S.view==='cat'?'Category › subcategory › merchant':'Where you spend most')+'</h4><div class="c" style="padding:4px 12px">'+(S.view==='cat'?treeHtml(D):topHtml(D))+'</div>';
  h+='<p style="font-size:10.5px;color:#64748b;margin-top:14px;line-height:1.5">Tap a row to open or close it. Names are matched ignoring capitals, spaces and punctuation, so "KFC" and "kfc" count together, but "McD" and "McDonalds" do not: pick one spelling. Transfers, Savings and Investments are left out.</p></div>';
  const sc=root.scrollTop;root.innerHTML=h;root.scrollTop=sc}
 function onClick(e){const b=e.target.closest('button');if(!b)return;const root=$('ftMer');
+ if(b.dataset.s){const k=b.dataset.s;S.sel.has(k)?S.sel.delete(k):S.sel.add(k);S.pend=false;S.msg='';S.nn=S.sel.size?bestName(allMerchants()):'';return render()}
  if(b.dataset.k){const k=b.dataset.k;S.open.has(k)?S.open.delete(k):S.open.add(k);return render()}
  const a=b.dataset.a;if(!a)return;
  if(a==='close'){root.classList.remove('on');return}
  if(a==='prev'){S.off++;return render()}if(a==='next'){if(S.off>0)S.off--;return render()}
  if(/^r\d+$/.test(a)){S.range=Number(a.slice(1));return render()}
- if(a==='vcat'||a==='vtop'){S.view=a==='vcat'?'cat':'top';return render()}
+ if(a==='vcat'||a==='vtop'||a==='vfix'){S.view=a==='vcat'?'cat':a==='vtop'?'top':'fix';S.pend=false;S.msg='';return render()}
+ if(a==='apply'){S.nn=(($('merNew')||{}).value)||S.nn;if(cleanName(S.nn)){S.pend=true}return render()}
+ if(a==='apply2'){applyChange();return render()}
+ if(a==='cancel'){S.pend=false;return render()}
+ if(a==='clr'){S.sel=new Set();S.nn='';S.pend=false;return render()}
+ if(a==='undo'){undoChange();return render()}
  if(a==='all'){S.all=!S.all;return render()}}
-window.ftOpenMerchants=function(){let r=$('ftMer');if(!r){r=document.createElement('div');r.id='ftMer';r.setAttribute('role','dialog');document.body.appendChild(r);r.addEventListener('click',onClick)}S.off=0;r.classList.add('on');render()};
+window.ftOpenMerchants=function(){let r=$('ftMer');if(!r){r=document.createElement('div');r.id='ftMer';r.setAttribute('role','dialog');document.body.appendChild(r);r.addEventListener('click',onClick);r.addEventListener('input',e=>{if(e.target&&e.target.id==='merNew'){S.nn=e.target.value;S.pend=false;const b=r.querySelector('[data-a="apply"]');if(b){b.disabled=!cleanName(S.nn);b.style.opacity=cleanName(S.nn)?'':'.4'}}})}S.off=0;r.classList.add('on');render()};
 })();
 </script>
 </body></html>
