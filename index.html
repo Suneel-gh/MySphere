@@ -12239,11 +12239,11 @@ body.ft-light #ftMer{--mc:#fff;--mb:#dbe3ef;--mt:#0f172a;--mm:#64748b;--mbg:#f1f
 #ftMer .m-chip i{width:8px;height:8px;border-radius:50%;display:inline-block}#ftMer .m-chip small{color:var(--mm);font-weight:700;font-size:10.5px}
 #ftMer .m-chip.on{background:#6366f1;border-color:#6366f1;color:#fff}#ftMer .m-chip.on small{color:#e0e7ff}
 #ftMer .m-hero{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding:14px;border-radius:18px;background:linear-gradient(135deg,rgba(99,102,241,.22),rgba(14,165,233,.10));border:1px solid var(--mb)}
-#ftMer .m-hero small{display:block;color:var(--mm);font-size:11px;font-weight:700}#ftMer .m-hero>div>b{display:block;font-size:27px;font-weight:900;letter-spacing:-.02em;color:var(--mt)}
+#ftMer .m-hero small{display:block;color:var(--mm);font-size:11px;font-weight:700}#ftMer .m-hero>div:first-child>b{display:block;font-size:27px;font-weight:900;letter-spacing:-.02em;color:var(--mt)}
 #ftMer .d{font-size:11px;font-weight:800;color:var(--mm)}#ftMer .d.up,#ftMer b.up{color:#fb923c}#ftMer .d.dn{color:#34d399}#ftMer .d.nw{color:#a5b4fc}
-#ftMer .m-ring{--p:0;width:78px;height:78px;border-radius:50%;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:conic-gradient(#34d399 calc(var(--p)*1%),rgba(148,163,184,.25) 0);position:relative}
-#ftMer .m-ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--mbg)}#ftMer .m-ring b,#ftMer .m-ring small{position:relative;display:block}
-#ftMer .m-ring b{font-size:16px;font-weight:900;color:var(--mt);line-height:1}#ftMer .m-ring small{font-size:8.5px;line-height:1.1;margin-top:2px;color:var(--mm)}
+#ftMer .m-ring{border:0;padding:0;color:inherit;cursor:pointer;--p:0;width:84px;height:84px;border-radius:50%;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:conic-gradient(#34d399 calc(var(--p)*1%),rgba(148,163,184,.25) 0);position:relative}
+#ftMer .m-ring:before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--mbg)}#ftMer .m-ring b,#ftMer .m-ring small{position:relative;display:block}
+#ftMer .m-ring b{font-size:15px;font-weight:900;color:var(--mt);line-height:1;white-space:nowrap;letter-spacing:-.02em}#ftMer .m-ring small{font-size:8.5px;line-height:1.1;margin-top:2px;color:var(--mm)}
 #ftMer .m-sub{color:var(--mm);font-size:11px;margin:10px 2px 8px}
 #ftMer .m-tm{position:relative;width:100%;border-radius:16px;overflow:hidden;background:#0b1224}
 #ftMer .m-t{position:absolute;border:0;padding:5px 6px;margin:0;color:#fff;text-align:left;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;gap:1px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 92%,#fff 0%),color-mix(in srgb,var(--c) 62%,#000));box-shadow:inset 0 0 0 1.5px var(--mbg);min-width:0}
@@ -12292,6 +12292,15 @@ body.ft-light #ftMer .sh{background:#fff}
 #ftMer .sh-mo i{display:block;width:100%;border-radius:5px 5px 2px 2px}#ftMer .sh-mo small{font-size:9.5px;color:var(--mm);font-weight:700;height:12px}#ftMer .sh-mo span{font-size:10px;color:var(--mm);font-weight:700}
 #ftMer .sh-row{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:12.5px;font-weight:800;color:var(--mt)}#ftMer .sh-row.sm{font-weight:600;font-size:12px;margin-top:7px}#ftMer .sh-row.sm span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ftMer .sh-sr{display:flex;justify-content:space-between;font-size:11px;color:var(--mm);padding:3px 0 0 17px}
+#ftMer .m-ring:active{transform:scale(.96)}
+#ftMer .m-back{display:block;font-size:12px;margin-top:12px}
+#ftMer .m-ur{margin-top:8px;padding:11px 12px;border-radius:14px;background:var(--mc);border:1px solid var(--mb)}
+#ftMer .m-uh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}#ftMer .m-uh>div{min-width:0}#ftMer .m-uh b{display:block;font-size:13px;font-weight:800;color:var(--mt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ftMer .m-uh small{display:block;font-size:10.5px;color:var(--mm);margin-top:2px}#ftMer .m-ua{font-size:14px;font-weight:900;color:var(--mt);flex:none}
+#ftMer .m-ue{display:flex;gap:6px;margin-top:9px}
+#ftMer .m-ui{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--mb);background:rgba(255,255,255,.04);color:var(--mt);font-size:16px;outline:0}
+#ftMer .m-sv{border:0;border-radius:10px;background:#6366f1;color:#fff;font-weight:800;font-size:12px;padding:0 14px}
+#ftMer .m-ed{border:1px solid var(--mb);border-radius:10px;background:none;color:var(--mm);font-weight:800;font-size:12px;padding:0 12px}
 </style>
 <style id="ft-mer-css">
 #ftMer{position:fixed;inset:0;z-index:99990;background:#050914;overflow:auto;display:none;color:#e2e8f0}
@@ -12339,7 +12348,7 @@ const nk=m=>String(m||'').toLowerCase().replace(/[^a-z0-9\u0900-\u0dff ]/g,'').r
 const cl=m=>String(m||'').replace(/\s+/g,' ').trim();
 const colOf=c=>{try{return getCategoryColor(c)||'#818cf8'}catch(_){return '#818cf8'}};
 const NONE='~',GREY='#64748b';
-const S={off:0,range:1,tab:'ov',cat:null,sort:'amt',q:'',all:false,open:new Set(),sheet:null,sel:new Set(),nn:'',pend:false,undo:null,msg:''};
+const S={off:0,range:1,tab:'ov',cat:null,sort:'amt',q:'',all:false,open:new Set(),sheet:null,sel:new Set(),nn:'',pend:false,undo:null,msg:'',msg2:'',last:null,unAll:false};
 function spendRecords(){return (Array.isArray(expenseRecords)?expenseRecords:[]).filter(r=>{if(!r||!r.date)return false;if(!['expense','spent','outflow'].includes(ftTxType(r)))return false;const c=String(r.category||'').trim();return ftTxAmount(r)>0&&!XF.test(c)&&!SAVE.test(c)})}
 /* merchant suggestions in the form */
 function fillList(){const dl=$('ftMerchantList');if(!dl)return;const f={};(Array.isArray(expenseRecords)?expenseRecords:[]).forEach(r=>{const m=String(r&&r.merchant||'').trim();if(!m)return;const k=nk(m);if(!k)return;const o=f[k]||(f[k]={n:0,v:{}});o.n++;o.v[m]=(o.v[m]||0)+1});
@@ -12394,8 +12403,8 @@ function headHtml(D){const K=monthKeys(0),lbl=S.range===1?mlab(K[0]):mlab(K[K.le
 function overviewHtml(D){const L=Object.values(D.M).filter(x=>x.k!==NONE),byA=L.slice().sort((a,b)=>b.a-a.a);let h='';
  const dl=D.prevTotal>0?Math.round((D.total-D.prevTotal)/D.prevTotal*100):null,per=S.range===1?'last month':'the previous '+S.range+' months';
  h+='<div class="m-hero"><div><small>'+(S.cat?esc(S.cat)+' spend':'Total spend')+'</small><b>'+inr(D.total)+'</b>'+(dl==null?'':'<span class="d '+(dl>0?'up':'dn')+'">'+(dl>0?'↑':'↓')+Math.abs(dl)+'% vs '+per+'</span>')+'</div>';
- h+='<div class="m-ring" style="--p:'+pc(D.withM,D.total)+'"><b>'+pc(D.withM,D.total)+'%</b><small>has a<br>merchant</small></div></div>';
- h+='<div class="m-sub">'+L.length+(L.length===1?' merchant':' merchants')+' in this view'+(D.M[NONE]?' · '+inr(D.M[NONE].a)+' has no merchant name (grey tile)':'')+'</div>';
+ h+='<button class="m-ring" data-a="un" style="--p:'+pc(D.withM,D.total)+'" aria-label="Show entries without a merchant"><b>'+pc(D.withM,D.total)+'%</b><small>has a<br>merchant</small></button></div>';
+ h+='<div class="m-sub">'+L.length+(L.length===1?' merchant':' merchants')+' in this view'+(D.M[NONE]?' · <button class="lk" data-a="un" style="font-size:11px">'+D.M[NONE].n+' entries ('+inr(D.M[NONE].a)+') have no merchant · add ›</button>':'')+'</div>';
  h+=treemapHtml(D)+'<p class="m-tip">Bigger tile = more spent. Colour = category. Tap a tile for its story.</p>';
  if(byA.length){const t3=byA.slice(0,3).reduce((t,x)=>t+x.a,0),mv=L.slice().sort((a,b)=>b.n-a.n)[0],bg=L.slice().sort((a,b)=>b.max.a-a.max.a)[0],ris=L.filter(x=>x.p>0&&x.a>x.p).sort((a,b)=>(b.a-b.p)-(a.a-a.p))[0],nw=L.filter(x=>x.isNew).sort((a,b)=>b.a-a.a);
   h+='<h4>What stands out</h4><div class="m-ins">';
@@ -12440,7 +12449,7 @@ function sheetHtml(){const k=S.sheet;if(k==null)return '';const all=spendRecords
  if(pr>0||tot>0){const d=pr>0?Math.round((tot-pr)/pr*100):null;h+='<div class="sh-sub">'+(d==null?'Nothing in the previous period':'<span class="d '+(d>0?'up':d<0?'dn':'')+'">'+(d>0?'↑':d<0?'↓':'')+Math.abs(d)+'%</span> vs previous period ('+inr(pr)+')')+'</div>'}
  h+='<div class="sh-st"><div><b>'+inP.length+'</b><small>visits</small></div><div><b>'+(inP.length?inrS(tot/inP.length):'–')+'</b><small>per visit</small></div><div><b>'+pc(tot,allTot)+'%</b><small>of all spend</small></div></div>';
  h+='<h4>Last 6 months</h4><div class="sh-mo">'+series.map(s=>'<div class="'+(set.has(s.key)?'on':'')+'"><small>'+(s.a?inrS(s.a):'')+'</small><i style="height:'+Math.max(s.a?4:1,s.a/mx*64)+'px;background:'+col+'"></i><span>'+MON[Number(s.key.slice(5))-1]+'</span></div>').join('')+'</div>';
- if(isN)h+='<p class="m-tip" style="margin-top:10px">Add a merchant when you log or edit these expenses and they move into the map.</p>';
+ if(isN)h+='<button class="btn" data-a="un" style="width:100%;margin-top:12px">Add merchant names to these entries</button>';
  h+='<h4>Where it goes</h4>';
  Object.keys(cs).sort((a,b)=>cs[b].a-cs[a].a).slice(0,6).forEach(c=>{h+='<div class="sh-row"><span><i class="m-dot" style="background:'+colOf(c)+'"></i>'+esc(c)+'</span><b>'+inr(cs[c].a)+'</b></div><div class="m-pb"><s style="width:'+pc(cs[c].a,tot)+'%;background:'+colOf(c)+'"></s></div>'+Object.entries(cs[c].s).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([s,a])=>'<div class="sh-sr"><span>'+esc(s)+'</span><span>'+inr(a)+'</span></div>').join('')});
  if(!inP.length)h+='<div class="m-empty">Nothing in the selected period. Change the month above to see more.</div>';
@@ -12470,15 +12479,36 @@ function applyChange(){const list=allMerchants(),nm=cleanName(S.nn);if(!nm||!S.s
  if(undo.length){saveExpenseStorage();try{if(typeof renderExpenseHistoryTable==='function')renderExpenseHistoryTable()}catch(_){}}
  S.undo=undo.length?undo:null;S.msg=undo.length?'Renamed '+undo.length+(undo.length===1?' entry':' entries')+' to "'+nm+'".':'Nothing to change.';S.sel=new Set();S.nn='';S.pend=false}
 function undoChange(){if(!S.undo)return;S.undo.forEach(([r,old])=>{r.merchant=old});saveExpenseStorage();try{if(typeof renderExpenseHistoryTable==='function')renderExpenseHistoryTable()}catch(_){}S.msg='Restored '+S.undo.length+' entries.';S.undo=null}
+/* ---------- entries without a merchant ---------- */
+function unRows(){const set=new Set(monthKeys(0));return spendRecords().filter(r=>!nk(r.merchant)&&set.has(String(r.date).slice(0,7))&&(!S.cat||catOf(r)===S.cat)).sort((a,b)=>String(b.date).localeCompare(String(a.date))||ftTxAmount(b)-ftTxAmount(a))}
+function unmerHtml(){const L=unRows(),tot=L.reduce((t,r)=>t+ftTxAmount(r),0),lim=S.unAll?L.length:30;
+ let h='<button class="lk m-back" data-t="ov">‹ Back to overview</button><h4 style="margin-top:10px">Entries without a merchant</h4>';
+ if(S.msg2)h+='<div class="c" style="border-color:rgba(52,211,153,.4);margin-bottom:8px">'+esc(S.msg2)+(S.last?' <button class="lk" data-a="unundo" style="margin-left:6px">Undo</button>':'')+'</div>';
+ if(!L.length)return h+'<div class="m-empty">Every expense in this view has a merchant.</div>';
+ h+='<div class="m-sub" style="margin-top:0">'+L.length+(L.length===1?' entry':' entries')+' · '+inr(tot)+'. Type a merchant and tap Save, or tap Edit for the full form.</div>';
+ L.slice(0,lim).forEach(r=>{const id=esc(String(r.id)),sb=subOf(r);
+  h+='<div class="m-ur"><div class="m-uh"><div><b>'+esc(r.note||(sb==='(no subcategory)'?catOf(r):sb))+'</b><small>'+esc(String(r.date).slice(5).split('-').reverse().join('/'))+' · '+esc(catOf(r))+(sb==='(no subcategory)'?'':' › '+esc(sb))+(r.account?' · '+esc(r.account):'')+'</small></div><span class="m-ua">'+inr(ftTxAmount(r))+'</span></div>'+
+   '<div class="m-ue"><input class="m-ui" list="ftMerchantList" maxlength="40" autocomplete="off" placeholder="Merchant name"><button class="m-sv" data-sv="'+id+'">Save</button><button class="m-ed" data-ed="'+id+'">Edit</button></div></div>'});
+ if(L.length>lim)h+='<button class="lk m-more" data-a="unall">Show all '+L.length+' entries</button>';
+ try{fillList()}catch(_){}return h}
+function saveMerchant(id,val){const nm=cleanName(val);if(!nm)return false;const r=expenseRecords.find(x=>String(x.id)===String(id));if(!r)return false;
+ try{if(typeof ftNoteEdit==='function')ftNoteEdit(r)}catch(_){}
+ S.last={r,old:r.merchant};r.merchant=nm;saveExpenseStorage();try{if(typeof renderExpenseHistoryTable==='function')renderExpenseHistoryTable()}catch(_){}S.msg2='Saved "'+nm+'".';return true}
+function undoSave(){if(!S.last)return;const {r,old}=S.last;if(old==null)delete r.merchant;else r.merchant=old;saveExpenseStorage();try{if(typeof renderExpenseHistoryTable==='function')renderExpenseHistoryTable()}catch(_){}S.msg2='Undone.';S.last=null}
 /* ---------- render + events ---------- */
 function render(){const root=$('ftMer');if(!root)return;const sc=root.scrollTop,cs=root.querySelector('.m-chips'),csl=cs?cs.scrollLeft:0,D=compute();
  let h=headHtml(D);
  if(S.tab==='fix'){h+=manageHtml()+'</div>'}
  else{
   if(!D.total){h+=(S.tab!=='fix'?chipsHtml(D):'')+'<div class="c" style="margin-top:14px">No spending recorded for this period'+(S.cat?' in '+esc(S.cat):'')+'.</div></div>'}
-  else{h+=chipsHtml(D);h+=S.tab==='ov'?overviewHtml(D):S.tab==='cat'?categoriesHtml(D):merchantsHtml(D);h+='<p class="m-foot">Names are matched ignoring capitals, spaces and punctuation, so "KFC" and "kfc" count together. Use Fix names to merge spellings like McD and McDonalds. Transfers, Savings and Investments are left out.</p></div>'}}
+  else{h+=chipsHtml(D);h+=S.tab==='ov'?overviewHtml(D):S.tab==='cat'?categoriesHtml(D):S.tab==='un'?unmerHtml():merchantsHtml(D);h+='<p class="m-foot">Names are matched ignoring capitals, spaces and punctuation, so "KFC" and "kfc" count together. Use Fix names to merge spellings like McD and McDonalds. Transfers, Savings and Investments are left out.</p></div>'}}
  h+=sheetHtml();root.innerHTML=h;root.scrollTop=sc;const c2=root.querySelector('.m-chips');if(c2)c2.scrollLeft=csl}
-function onClick(e){const root=$('ftMer');const t=e.target.closest('[data-a],[data-m],[data-s],[data-c],[data-o],[data-t],[data-sort]');if(!t)return;const d=t.dataset;
+function onClick(e){const root=$('ftMer');const t=e.target.closest('[data-a],[data-m],[data-s],[data-c],[data-o],[data-t],[data-sort],[data-sv],[data-ed]');if(!t)return;const d=t.dataset;
+ if(d.sv){const row=t.closest('.m-ur'),inp=row&&row.querySelector('.m-ui');if(inp&&saveMerchant(d.sv,inp.value))render();else if(inp)inp.focus();return}
+ if(d.ed){const id=d.ed;S.sheet=null;root.classList.remove('on');try{editExpense(id)}catch(_){}return}
+ if(d.a==='un'){S.tab='un';S.sheet=null;S.msg2='';S.last=null;S.unAll=false;root.scrollTop=0;return render()}
+ if(d.a==='unall'){S.unAll=true;return render()}
+ if(d.a==='unundo'){undoSave();return render()}
  if(d.a==='sclose'){if(t.classList.contains('sh-bg')&&e.target!==t)return;S.sheet=null;return render()}
  if(d.m!==undefined){S.sheet=d.m;return render()}
  if(d.a==='tab-mer'){S.tab='mer';S.sort='amt';root.scrollTop=0;return render()}
@@ -12497,10 +12527,11 @@ function onClick(e){const root=$('ftMer');const t=e.target.closest('[data-a],[da
  if(a==='cancel'){S.pend=false;return render()}
  if(a==='clr'){S.sel=new Set();S.nn='';S.pend=false;return render()}
  if(a==='undo'){undoChange();return render()}}
+function onKey(e){if(e.key==='Enter'&&e.target&&e.target.classList&&e.target.classList.contains('m-ui')){e.preventDefault();const row=e.target.closest('.m-ur'),b=row&&row.querySelector('[data-sv]');if(b)b.click()}}
 function onInput(e){const id=e.target&&e.target.id;
  if(id==='merNew'){S.nn=e.target.value;S.pend=false;const r=$('ftMer'),b=r&&r.querySelector('[data-a="apply"]');if(b){b.disabled=!cleanName(S.nn);b.style.opacity=cleanName(S.nn)?'':'.4'}}
  if(id==='merQ'){S.q=e.target.value;S.all=false;const l=$('merList');if(l)l.innerHTML=listHtml(compute())}}
-window.ftOpenMerchants=function(){let r=$('ftMer');if(!r){r=document.createElement('div');r.id='ftMer';r.setAttribute('role','dialog');document.body.appendChild(r);r.addEventListener('click',onClick);r.addEventListener('input',onInput)}S.off=0;S.sheet=null;r.classList.add('on');render()};
+window.ftOpenMerchants=function(){let r=$('ftMer');if(!r){r=document.createElement('div');r.id='ftMer';r.setAttribute('role','dialog');document.body.appendChild(r);r.addEventListener('click',onClick);r.addEventListener('input',onInput);r.addEventListener('keydown',onKey)}S.off=0;S.sheet=null;r.classList.add('on');render()};
 })();
 </script>
 
