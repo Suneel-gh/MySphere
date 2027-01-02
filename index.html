@@ -11244,12 +11244,26 @@ window.ftRenderProjection=()=>guard(renderProj);
 .rc-h{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);font-size:11px;line-height:1.5;color:#fde68a}
 .rc-tag{display:inline-block;font-size:9px;font-weight:800;border-radius:6px;padding:1px 6px;margin-right:4px;background:rgba(56,189,248,.16);color:#7dd3fc}
 .rc-tag.n{background:rgba(251,191,36,.16);color:#fcd34d}.rc-tag.x{background:rgba(244,63,94,.18);color:#fda4af}
+.rc-intro{display:flex;gap:12px;align-items:flex-start;margin-top:10px;padding:13px;border-radius:18px;border:1px solid rgba(52,211,153,.3);background:linear-gradient(135deg,rgba(16,185,129,.14),rgba(14,165,233,.06))}
+.rc-intro>i{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.08);color:#6ee7b7;display:grid;place-items:center;font-size:17px;flex:none}
+.rc-intro b{display:block;font-size:13px;font-weight:800;color:#f1f5f9}.rc-intro small{display:block;font-size:11.5px;color:#94a3b8;margin-top:2px;line-height:1.5}
+.rc-intro details{margin-top:7px;font-size:11px;color:#94a3b8;line-height:1.5}.rc-intro summary{cursor:pointer;color:#a5b4fc;font-weight:700;list-style:none}.rc-intro summary::-webkit-details-marker{display:none}
+.rc-st{margin-top:10px;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);overflow:hidden}.rc-st.open{border-color:rgba(129,140,248,.5);background:rgba(99,102,241,.07)}
+.rc-sh{display:flex;align-items:center;gap:12px;width:100%;padding:13px;border:0;background:none;color:#e2e8f0;text-align:left}
+.rc-n{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;font-size:13px;background:rgba(99,102,241,.25);color:#c7d2fe}.rc-st.open .rc-n{background:#6366f1;color:#fff}
+.rc-tx{flex:1;min-width:0}.rc-tx b{display:block;font-size:14px;font-weight:800}.rc-tx small{display:block;font-size:11px;color:#94a3b8;margin-top:2px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rc-pill{flex:none;min-width:34px;text-align:center;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800}
+.rc-pill.ok{background:rgba(52,211,153,.16);color:#6ee7b7}.rc-pill.warn{background:rgba(251,191,36,.18);color:#fcd34d}.rc-pill.idle{background:rgba(148,163,184,.16);color:#cbd5e1}
+.rc-cv{font-size:11px;color:#94a3b8;transition:transform .2s}.rc-st.open .rc-cv{transform:rotate(180deg)}
+.rc-bd{padding:0 13px 13px;border-top:1px solid rgba(255,255,255,.08)}.rc-bd>.rc-s:first-child{margin-top:10px}
+.rc-bal{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin-top:12px;padding:13px;border-radius:18px;border:1px dashed rgba(255,255,255,.2);background:none;color:#e2e8f0;font-weight:800;font-size:13px;text-align:left}.rc-bal small{font-size:11px;color:#94a3b8;font-weight:600;margin-top:2px}
+.rc-bal i{margin-right:7px;color:#a5b4fc}
 </style>
 <script id="ft-rec">
 /* Data recovery: find entries added by the 25 Dec sync, reconcile with the balances in the 24 Dec email, compare with a backup and fix selected entries. */
 (function(){
  'use strict';
- var EPS=0.005,S={cut:'2026-12-25T00:00',asOf:'2026-12-24',bal:{},ref:null,refName:''};
+ var EPS=0.005,S={cut:'2026-12-25T00:00',asOf:'2026-12-24',bal:{},ref:null,refName:'',step:null};
  function r2(n){return Math.round((Number(n)||0)*100)/100}
  function money(v){try{return formatINR(r2(v))}catch(e){return '₹'+r2(v)}}
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -11302,7 +11316,7 @@ window.ftRenderProjection=()=>guard(renderProj);
   if(out.length)out.push('<div class="rc-act"><button class="rc-b d" data-a="rmB">Remove ticked entries</button></div>');
   return out}
  function sectionC(){
-  var h='<div class="rc-c"><h3>3. Compare with a backup</h3><div class="rc-s">Pick a FinTrack backup (the .json or the full-backup .csv export) that was made before 25 Dec, for example from a phone or browser that has not synced since. Nothing is changed until you tick entries and confirm. A safety backup of the current data downloads first.</div><div class="rc-act"><input type="file" id="rcFile" accept="application/json,.json,.csv,text/csv" style="font-size:12px;max-width:100%"></div>';
+  var h='<div class="rc-c"><h3>3. Compare with a backup</h3><div class="rc-s">Pick a FinTrack backup (.json or full-backup .csv) made before the problem, for example from a phone or browser that has not synced since.</div><div class="rc-act"><input type="file" id="rcFile" accept="application/json,.json,.csv,text/csv" style="font-size:12px;max-width:100%"></div>';
   if(S.ref){var cmp=compare();h+='<div class="rc-s" style="margin-top:8px"><b>'+esc(S.refName)+'</b>: '+S.ref.recs.length+' entries'+(S.ref.exportedAt?' (exported '+esc(String(S.ref.exportedAt).slice(0,16).replace('T',' '))+')':'')+'. Now: '+recs().length+' entries.</div>';
    h+='<div class="rc-s"><b class="rc-neg">'+cmp.extra.length+'</b> only in the app now · <b class="rc-warn">'+cmp.missing.length+'</b> only in the backup · <b class="rc-warn">'+cmp.changed.length+'</b> changed · <b>'+cmp.acc.length+'</b> account differences</div>';
    if(cmp.extra.length)h+='<div class="rc-s" style="margin-top:8px"><b>Only in the app now</b> (extra, ticked by default for entries dated on or before '+esc(S.asOf)+'):</div>'+cmp.extra.slice(0,60).map(function(r){var ms=idMs(r),ex=Date.parse(S.ref.exportedAt||''),after=ms&&ex&&ms>ex,sus=!after&&(ms&&ex?true:String(r.date||'')<=S.asOf);return row(r,'e:'+r.id,sus,after?' · <span class="rc-pos">created after the backup, normal</span>':(sus&&ex?' · <span class="rc-neg">existed before the backup but is not in it: suspicious</span>':''))}).join('')+'<div class="rc-act"><button class="rc-b d" data-a="rmE">Remove ticked entries</button></div>';
@@ -11353,14 +11367,24 @@ window.ftRenderProjection=()=>guard(renderProj);
    S.ref={recs:list.filter(Boolean),accounts:o.accountsList||(o.accounts&&Array.isArray(o.accounts)?o.accounts.map(function(a){return {name:a.name||a.account,initialBalance:undefined}}).filter(function(a){return a.name}):[]),exportedAt:o.exportedAt||o.generatedAt||''};
    S.ref.accounts=S.ref.accounts.filter(function(a){return typeof a==='string'||a.initialBalance!==undefined});S.refName=file.name;render()}catch(e){alert('Could not read this file: '+e.message)}};rd.readAsText(file)}
 
+
+ function body(html){return html.replace(/^<div class="rc-c"><h3>[^<]*<\/h3>/,'').replace(/<\/div>$/,'')}
+ function sumA(){var c=cutMs(),list=recs().filter(function(r){var m=idMs(r);return c&&m>=c}),exp=0;list.forEach(function(r){if(isOut(ftTxType(r)))exp+=ftTxAmount(r)});
+  return {n:list.length,txt:list.length?list.length+(list.length===1?' entry':' entries')+' created since '+esc(fmtT(c))+(exp?' · spent '+money(exp):''):'Nothing created since '+esc(fmtT(c)),pill:list.length?String(list.length):'✓',st:list.length?'warn':'ok'}}
+ function sumB(){var cur=balAsOf(recs(),S.asOf),entered=0,diff=0;(accountsList||[]).forEach(function(a){var v=S.bal[a.name];if(v===undefined||v===''||isNaN(+v))return;entered++;if(Math.abs(r2(cur[a.name]-Number(v)))>=EPS)diff++});
+  return entered?{txt:entered+(entered===1?' account':' accounts')+' checked · '+(diff?diff+' differ from the email':'all match'),pill:diff?String(diff):'✓',st:diff?'warn':'ok'}:{txt:'Type the balances from your email report to compare',pill:'Start',st:'idle'}}
+ function sumC(){if(!S.ref)return {txt:'Choose a backup file to compare with',pill:'Start',st:'idle'};var c=compare(),n=c.extra.length+c.missing.length+c.changed.length+c.acc.length;
+  return {txt:esc(S.refName)+' · '+c.extra.length+' extra · '+c.missing.length+' missing · '+c.changed.length+' changed',pill:n?String(n):'✓',st:n?'warn':'ok'}}
+ function step(id,n,title,sm,bodyFn){var open=S.step===id;return '<div class="rc-st'+(open?' open':'')+'"><button class="rc-sh" data-a="step" data-s="'+id+'"><span class="rc-n">'+n+'</span><span class="rc-tx"><b>'+title+'</b><small>'+sm.txt+'</small></span><span class="rc-pill '+sm.st+'">'+sm.pill+'</span><i class="fa-solid fa-chevron-down rc-cv"></i></button>'+(open?'<div class="rc-bd">'+body(bodyFn())+'</div>':'')+'</div>'}
  function render(){
   var root=$('ftRecov');if(!root)return;var top=root.scrollTop;
-  var h='<div class="rc-w"><div class="rc-top"><h2>Data recovery</h2><button class="rc-b" data-a="bal">Balance check</button><button class="rc-b" data-a="close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>';
-  h+='<div class="rc-c"><div class="rc-s">This screen only changes data when you tick entries and confirm. Why it can happen: when the app was opened in a new browser, an older copy of your data in that browser was merged with your cloud data. Merging only adds, so old, deleted or duplicate entries can come back. Use the three tools below to find them.</div></div>';
-  h+=sectionA()+sectionB()+sectionC()+'</div>';root.innerHTML=h;root.scrollTop=top}
+  var h='<div class="rc-w"><div class="rc-top"><h2>Data recovery</h2><button class="rc-b" data-a="safe"><i class="fa-solid fa-clock-rotate-left"></i> Time machine</button><button class="rc-b" data-a="close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>';
+  h+='<div class="rc-intro"><i class="fa-solid fa-shield-halved"></i><div><b>Nothing changes until you tick entries and confirm.</b><small>A safety backup downloads first. Use these three tools to find entries that should not be there.</small><details><summary>Why can old entries come back?</summary>When the app was opened in a new browser, an older copy of your data in that browser was merged with your cloud data. Merging only adds, so old, deleted or duplicate entries can return.</details></div></div>';
+  h+=step('A',1,'Find recent entries',sumA(),sectionA)+step('B',2,'Match your email balances',sumB(),sectionB)+step('C',3,'Compare with a backup file',sumC(),sectionC);
+  h+='<button class="rc-bal" data-a="bal"><i class="fa-solid fa-scale-balanced"></i> Run a balance check<small>See each account\'s balance and any gaps</small></button></div>';root.innerHTML=h;root.scrollTop=top}
  window.ftOpenRecovery=function(){var r=$('ftRecov');if(!r){r=document.createElement('div');r.id='ftRecov';r.setAttribute('role','dialog');r.setAttribute('aria-modal','true');
    r.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
-    if(a==='close')r.classList.remove('on');else if(a==='bal'){r.classList.remove('on');try{ftOpenBalanceAudit()}catch(x){}}
+    if(a==='close')r.classList.remove('on');else if(a==='step'){var sid=b.getAttribute('data-s');S.step=S.step===sid?null:sid;render()}else if(a==='safe'){r.classList.remove('on');try{ftOpenSafety()}catch(x){}}else if(a==='bal'){r.classList.remove('on');try{ftOpenBalanceAudit()}catch(x){}}
     else if(a==='rmA')removeIds(ticked('a:'),'entries created since the cutoff');else if(a==='rmB')removeIds(ticked('b:'),'entries');else if(a==='rmE')removeIds(ticked('e:'),'extra entries');
     else if(a==='addM')addMissing(ticked('m:'));else if(a==='revC')revert(ticked('c:'));else if(a==='fixAcc')fixAcc(ticked('x:'))});
    r.addEventListener('change',function(e){var t=e.target;if(t.id==='rcCut'){S.cut=t.value;render()}else if(t.id==='rcAs'){S.asOf=t.value;render()}else if(t.id==='rcFile'&&t.files[0])loadFile(t.files[0]);});
@@ -11891,30 +11915,97 @@ function applyState(json){ // replace everything with a saved state, keeping del
  rerender();}
 window.ftApplyState=applyState;
 
-/* ---------- Data safety screen ---------- */
-async function render(){const r=$('ftSafe');if(!r)return;
- const daily=await dailyList().catch(()=>[]),snaps=await snapList().catch(()=>[]),tr=trash(),ed=jget('ft_edit_log_v1',[]),blk=jget('ft_push_blocked',null),cc=jget('ft_cloud_counts',null);
+/* ---------- Data safety screen: health card + calendar time machine ---------- */
+const SF={tab:'tm',month:'',day:null,dd:null,daily:[],snaps:[]};
+const MONN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const pad2=n=>String(n).padStart(2,'0');
+const ago=ts=>{const m=Math.round((Date.now()-ts)/60000);if(m<1)return 'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<24)return h+' h ago';const d=Math.round(h/24);return d+(d===1?' day ago':' days ago')};
+const tmo=ts=>new Date(ts).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+const dlab=k=>new Date(k+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+const txT=r=>{try{return ftTxType(r)}catch(e){return String(r&&r.type||'').toLowerCase()}};
+const isXfer=r=>{try{return !!ftTxIsTransfer(r)}catch(e){return false}};
+const txA=r=>{try{return ftTxAmount(r)}catch(e){return Number(r&&r.amount)||0}};
+const txName=r=>isXfer(r)?'Transfer':String(r.note||r.subcategory||r.category||txT(r)||'Entry');
+const txSub=r=>isXfer(r)?'':[r.category,r.subcategory].filter(Boolean).join(' › ');
+const txSign=r=>isXfer(r)?'':(['income','inflow'].includes(txT(r))?'+':'−');
+async function load(){SF.daily=await dailyList().catch(()=>[]);SF.snaps=await snapList().catch(()=>[])}
+async function render(){await load();draw()}
+function sfStatus(){const blk=jget('ft_push_blocked',null),signed=(typeof firebaseUser!=='undefined'&&firebaseUser)?firebaseUser.email:'',cc=jget('ft_cloud_counts',null),d0=SF.daily[0],persisted=LS.getItem('ft_persisted')==='1';
+ const items=[{ok:!!signed,ic:'fa-cloud',t:'Cloud',v:signed?'Signed in':'Not signed in',hint:signed?(cc?'Last confirmed '+ago(cc.ts):''):'Data is only on this phone'},
+  {ok:!!(d0&&d0.day===today()),ic:'fa-calendar-check',t:"Today's copy",v:d0&&d0.day===today()?'Saved '+tmo(d0.ts):'Not yet',hint:'One copy a day, 45 days kept'},
+  {ok:SF.snaps.length>0,ic:'fa-clock-rotate-left',t:'Restore points',v:SF.snaps.length+' saved',hint:SF.snaps[0]?'Latest '+ago(SF.snaps[0].ts):'Taken before risky changes'},
+  {ok:persisted,ic:'fa-mobile-screen',t:'Phone storage',v:persisted?'Protected':'Not guaranteed',hint:persisted?'Safe from clean-up':'Keep a downloaded backup'}];
+ const bad=items.filter(i=>!i.ok).length,lvl=blk?'bad':bad===0?'good':'warn';
+ const head=blk?'Cloud sync is paused':bad===0?'Your data is protected':bad===1?'Protected, one thing to check':'Needs a little attention';
+ return{items,lvl,head,blk,signed}}
+function heroHtml(){const st=sfStatus();let h='';
+ if(st.blk)h+='<div class="sf2-alert"><b>Sync paused to protect your data.</b> This device has '+st.blk.n+' transactions; the cloud had '+st.blk.known+'. Pull the cloud data here first. Only overwrite the cloud if you deleted that data on purpose.<div class="sf2-row"><button class="b" data-a="pull">Pull cloud data here</button><button class="b d" data-a="force">Overwrite cloud…</button></div></div>';
+ h+='<div class="sf2-hero '+st.lvl+'"><div class="sf2-sh"><i class="fa-solid '+(st.lvl==='good'?'fa-shield-heart':st.lvl==='warn'?'fa-shield-halved':'fa-triangle-exclamation')+'"></i></div><div class="sf2-ht"><b>'+esc(st.head)+'</b><small>'+expenseRecords.length+' transactions · '+debtRecords.length+' loans · '+accountsList.length+' accounts</small></div></div>';
+ h+='<div class="sf2-chips">'+st.items.map(i=>'<div class="sf2-chip '+(i.ok?'ok':'no')+'"><i class="fa-solid '+i.ic+'"></i><span><b>'+esc(i.v)+'</b><small>'+esc(i.t)+'</small></span></div>').join('')+'</div>';
+ h+='<div class="sf2-row sf2-acts"><button class="sf2-btn p" data-a="snap"><i class="fa-solid fa-camera"></i> Save restore point</button><button class="sf2-btn" data-a="dl"><i class="fa-solid fa-download"></i> Backup</button><button class="sf2-btn" data-a="bal"><i class="fa-solid fa-scale-balanced"></i> Balance check</button><button class="sf2-btn" data-a="rec"><i class="fa-solid fa-magnifying-glass-chart"></i> Investigate</button></div>';
+ return h}
+function tabsHtml(){const ed=jget('ft_edit_log_v1',[]),tr=trash();const T=[['tm','Time machine',''],['del','Deleted',tr.length],['ed','Edits',ed.length],['bk','Backups',SF.snaps.length]];
+ return '<div class="sf2-tabs">'+T.map(t=>'<button data-a="tab" data-t="'+t[0]+'" class="'+(SF.tab===t[0]?'on':'')+'">'+t[1]+(t[2]!==''&&t[2]>0?'<em>'+t[2]+'</em>':'')+'</button>').join('')+'</div>'}
+function calHtml(){const [y,m]=SF.month.split('-').map(Number),dim=new Date(y,m,0).getDate(),lead=new Date(y,m-1,1).getDay(),copies=new Map(SF.daily.map(d=>[d.day,d])),cnt={};
+ expenseRecords.forEach(r=>{const d=String(r&&r.date||'');if(d.slice(0,7)===SF.month)cnt[d]=(cnt[d]||0)+1});
+ const td=today(),curM=td.slice(0,7),oldest=[SF.daily.length?SF.daily[SF.daily.length-1].day.slice(0,7):curM,...expenseRecords.map(r=>String(r&&r.date||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x))].sort()[0];
+ let h='<div class="sf2-card"><div class="sf2-mn"><button data-a="mprev" '+(SF.month<=oldest?'disabled':'')+' aria-label="Earlier month">‹</button><b>'+MONN[m-1]+' '+y+'</b><button data-a="mnext" '+(SF.month>=curM?'disabled':'')+' aria-label="Later month">›</button></div>';
+ h+='<div class="sf2-wk">'+['S','M','T','W','T','F','S'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="sf2-cal">';
+ for(let i=0;i<lead;i++)h+='<span></span>';
+ for(let d=1;d<=dim;d++){const key=SF.month+'-'+pad2(d),c=copies.get(key),n=cnt[key]||0,heat=n===0?0:n<3?1:n<6?2:3,fut=key>td;
+  h+='<button class="sf2-d h'+heat+(c?' cp':'')+(key===td?' td':'')+(SF.day===key?' sel':'')+'" data-a="day" data-d="'+key+'"'+(fut?' disabled':'')+'><b>'+d+'</b>'+(n?'<small>'+n+'</small>':'')+(c?'<i></i>':'')+'</button>'}
+ h+='</div><div class="sf2-lg"><span><i class="g"></i>Saved copy (tap to restore)</span><span><i class="s"></i>Shade = entries that day</span></div></div>';
+ const last=SF.daily[0];h+='<p class="sf2-note">'+(SF.daily.length?SF.daily.length+' daily copies kept, oldest '+esc(dlab(SF.daily[SF.daily.length-1].day))+'. ':'The first daily copy is saved shortly after you open the app. ')+'Tap any day to see what the app held then and bring things back.</p>';return h}
+function rowsHtml(list){return list.map(x=>{const r=x.r;return '<div class="sf2-e '+x.s+'"><div class="sf2-en"><b>'+esc(txName(r))+'</b><small>'+esc(txSub(r)||String(r.account||''))+(r.account&&txSub(r)?' · '+esc(r.account):'')+'</small></div><div class="sf2-ea"><b class="'+(txSign(r)==='+'?'in':'')+'">'+txSign(r)+inr(txA(r))+'</b>'+(x.s==='missing'?'<button class="sf2-mini" data-a="bb" data-id="'+esc(String(r.id))+'">Bring back</button>':x.s==='new'?'<span class="sf2-tag n">New since</span>':x.s==='edited'?'<span class="sf2-tag e">Edited</span>':'')+'</div></div>'}).join('')}
+function sheetHtml(){const key=SF.day;if(!key)return '';const c=SF.daily.find(x=>x.day===key),curMap=new Map(expenseRecords.map(r=>[String(r.id),r]));
+ let h='<button class="sf2-bg" data-a="dclose" aria-label="Close"></button><div class="sf2-sh2" role="dialog"><div class="sf2-grab"></div><div class="sf2-st"><div><small>'+(c?'Saved copy':'No saved copy')+'</small><h3>'+esc(new Date(key+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'}))+'</h3></div><button class="x" data-a="dclose" aria-label="Close">✕</button></div>';
+ const curDay=expenseRecords.filter(r=>r&&r.date===key);
+ if(!c){h+='<div class="sf2-empty">The app did not keep a copy for this day'+(SF.daily.length?'. Copies exist from '+esc(dlab(SF.daily[SF.daily.length-1].day))+' onwards.':'.')+'</div>';
+  if(curDay.length)h+='<h5>Entries dated this day (now)</h5><div class="sf2-list">'+rowsHtml(curDay.map(r=>({r,s:'same'})))+'</div>';
+  const prev=SF.daily.filter(d=>d.day<key)[0],next=SF.daily.filter(d=>d.day>key).slice(-1)[0];
+  if(prev||next)h+='<div class="sf2-row" style="margin-top:12px">'+(prev?'<button class="b" data-a="day" data-d="'+prev.day+'">‹ '+esc(dlab(prev.day))+'</button>':'')+(next?'<button class="b" data-a="day" data-d="'+next.day+'">'+esc(dlab(next.day))+' ›</button>':'')+'</div>';
+  return h+'</div>'}
+ if(!SF.dd||SF.dd.err)return h+'<div class="sf2-empty">This copy could not be read.</div></div>';
+ const data=SF.dd.data,snapRecs=(data.expenseRecords||[]).filter(Boolean),snapMap=new Map(snapRecs.map(r=>[String(r.id),r])),snapDay=snapRecs.filter(r=>r.date===key);
+ const rows=[];snapDay.forEach(r=>{const cu=curMap.get(String(r.id));rows.push({r,s:!cu?'missing':(txA(cu)!==txA(r)||String(cu.date)!==String(r.date)||String(cu.category||'')!==String(r.category||''))?'edited':'same'})});
+ curDay.forEach(r=>{if(!snapMap.has(String(r.id)))rows.push({r,s:'new'})});
+ const order={missing:0,edited:1,new:2,same:3};rows.sort((a,b)=>order[a.s]-order[b.s]);
+ const out=snapDay.filter(r=>!['income','inflow'].includes(txT(r))&&!isXfer(r)).reduce((t,r)=>t+txA(r),0),inc=snapDay.filter(r=>['income','inflow'].includes(txT(r))).reduce((t,r)=>t+txA(r),0);
+ const missAll=snapRecs.filter(r=>!curMap.has(String(r.id))),addAll=expenseRecords.filter(r=>r&&!snapMap.has(String(r.id)));
+ h+='<div class="sf2-sum"><div><b>'+snapDay.length+'</b><small>entries that day</small></div><div><b>'+inr(out)+'</b><small>spent</small></div><div><b>'+inr(inc)+'</b><small>income</small></div></div>';
+ h+='<div class="sf2-cmp '+(missAll.length||addAll.length?'diff':'same')+'"><b>'+(missAll.length||addAll.length?'Compared with now':'Identical to now')+'</b><span>'+(missAll.length||addAll.length?'<em class="sfd">'+missAll.length+' deleted</em> since this copy · <em class="sfa">'+addAll.length+' added</em> since this copy':'Nothing has been added or removed since this copy was saved ('+snapRecs.length+' transactions, saved '+tmo(c.ts)+').')+'</span></div>';
+ h+='<h5>What the app held on this day</h5>'+(rows.length?'<div class="sf2-list">'+rowsHtml(rows.slice(0,40))+'</div>'+(rows.length>40?'<p class="sf2-note">Showing 40 of '+rows.length+'.</p>':''):'<div class="sf2-empty">No entries were dated this day.</div>');
+ h+='<h5>Restore</h5><div class="sf2-act">';
+ if(missAll.length)h+='<button class="sf2-opt safe" data-a="bball" data-d="'+key+'"><b>Bring back '+missAll.length+' missing '+(missAll.length===1?'entry':'entries')+'</b><small>Safe. Adds back only what was deleted since. Nothing else changes.</small></button>';
+ h+='<button class="sf2-opt danger" data-a="rd" data-d="'+key+'"><b>Revert everything to the end of this day</b><small>Removes '+addAll.length+' added and restores '+missAll.length+' deleted. Your current data is saved first and you can undo.</small></button></div>';
+ return h+'</div>'}
+function simpleList(items,empty){return items.length?'<div class="sf2-card" style="padding:4px 12px">'+items.join('')+'</div>':'<div class="sf2-empty big">'+empty+'</div>'}
+function tabBody(){
+ if(SF.tab==='tm')return calHtml();
+ if(SF.tab==='del'){const tr=trash().slice(0,40);return simpleList(tr.map(t=>'<div class="sf2-li"><span class="ic"><i class="fa-solid '+(t.kind==='debt'?'fa-hand-holding-dollar':t.kind==='account'?'fa-building-columns':'fa-receipt')+'"></i></span><div><b>'+esc(t.label)+'</b><small>Deleted '+ago(t.ts)+'</small></div><button class="b" data-a="rt" data-i="'+esc(t.id)+'">Restore</button></div>'),'Nothing deleted recently. Anything you delete stays here so it can be brought back.')}
+ if(SF.tab==='ed'){const ed=jget('ft_edit_log_v1',[]).slice(0,30);return simpleList(ed.map((e,i)=>'<div class="sf2-li"><span class="ic"><i class="fa-solid fa-pen"></i></span><div><b>'+esc(e.old.category||e.old.type||'Entry')+' · was '+inr(e.old.amount)+'</b><small>'+esc(e.old.date)+(e.old.account?' · '+esc(e.old.account):'')+' · edited '+ago(e.ts)+'</small></div><button class="b" data-a="re" data-i="'+i+'">Put back</button></div>'),'No edits recorded yet. When you change an entry, its previous values appear here.')}
  const sig=(typeof firebaseUser!=='undefined'&&firebaseUser)?firebaseUser.email:'';
- r.innerHTML=`<div class="sf"><h2>Data safety<button class="x" data-a="close" aria-label="Close">✕</button></h2>
- <p style="font-size:12px;color:#94a3b8;margin:4px 0 12px">Every risky change takes a restore point first. Deleted items stay recoverable.</p>
- ${blk?`<div class="c" style="border-color:#fb7185;background:rgba(244,63,94,.12)"><b class="bad">Cloud sync is paused.</b><br>This device has ${blk.n} transactions; the cloud had ${blk.known}. Pull the cloud data into this device first. Only overwrite the cloud if you really deleted that data on purpose.
- <div class="g" style="margin-top:8px"><button class="b" data-a="pull">Pull cloud data here</button><button class="b d" data-a="force">Overwrite cloud…</button></div></div>`:''}
- <h4>Go back to a previous day</h4><div class="c">${daily.length?daily.map((d,i)=>{const cur=new Set(expenseRecords.map(r=>String(r.id))),sn=new Set(d.ids||[]);let add=0,del=0;cur.forEach(x=>{if(!sn.has(x))add++});sn.forEach(x=>{if(!cur.has(x))del++});
- const lab=new Date(d.day+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}),same=!add&&!del;
- return `<div class="r"><span>${lab}${d.day===today()?' (today so far)':''}<small>${d.tx} transactions · ${d.debt} loans · saved ${new Date(d.ts).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}<br>${same?'<span class="ok">same entries as now</span>':`since then: ${add} added, ${del} deleted`}</small></span><button class="b" data-a="rd" data-d="${d.day}">Revert</button></div>`}).join(''):'The first daily copy is saved shortly after you open the app. From then on one copy is kept for each of the last 45 days.'}</div>
- <h4>Status</h4><div class="c">Transactions <b>${expenseRecords.length}</b> · Loans <b>${debtRecords.length}</b> · Accounts <b>${accountsList.length}</b><br>
- Restore points on this phone: <b>${snaps.length}</b>${snaps[0]?` (latest ${fdt(snaps[0].ts)})`:''}<br>
- Cloud: ${sig?`<span class="ok">signed in as ${esc(sig)}</span>${cc?`, last confirmed ${cc.tx} transactions at ${fdt(cc.ts)}`:''}`:'<span class="bad">not signed in — data is only on this phone</span>'}<br>
- Phone storage protected from clean-up: ${LS.getItem('ft_persisted')==='1'?'<span class="ok">yes</span>':'<span class="bad">not guaranteed — keep backups</span>'}</div>
- <div class="g" style="margin-top:10px"><button class="b" data-a="snap">Take restore point now</button><button class="b" data-a="dl">Download backup</button><button class="b" data-a="bal">Balance check</button><button class="b" data-a="rec">Data recovery</button></div>
- <h4>Restore points on this phone</h4><div class="c">${snaps.length?snaps.map(s=>`<div class="r"><span>${fdt(s.ts)}<small>${esc(s.reason)} · ${s.tx} transactions, ${s.debt} loans</small></span><span><button class="b" data-a="rs" data-i="${s.id}">Restore</button></span></div>`).join(''):'None yet. One is taken automatically every day and before risky changes.'}</div>
- <h4>Recently deleted</h4><div class="c">${tr.length?tr.slice(0,30).map(t=>`<div class="r"><span>${esc(t.label)}<small>deleted ${fdt(t.ts)}</small></span><button class="b" data-a="rt" data-i="${t.id}">Restore</button></div>`).join(''):'Nothing deleted recently.'}</div>
- <h4>Recent edits (previous values)</h4><div class="c">${ed.length?ed.slice(0,20).map((e,i)=>`<div class="r"><span>${esc(e.old.category||e.old.type)} · was ${inr(e.old.amount)} on ${esc(e.old.date)}<small>edited ${fdt(e.ts)} · ${esc(e.old.account||'')}</small></span><button class="b" data-a="re" data-i="${i}">Put back</button></div>`).join(''):'No edits recorded yet.'}</div>
- <h4>Cloud restore points</h4><div class="c" id="fgCloud">${sig?'<button class="b" data-a="cl">Load cloud restore points</button>':'Sign in to use cloud restore points.'}</div></div>`;}
+ let h=simpleList(SF.snaps.map(s=>'<div class="sf2-li"><span class="ic"><i class="fa-solid '+(/manual/i.test(s.reason)?'fa-camera':/delete|revert|restor|import|overwrit/i.test(s.reason)?'fa-shield-halved':'fa-clock')+'"></i></span><div><b>'+esc(s.reason)+'</b><small>'+fdt(s.ts)+' · '+s.tx+' transactions, '+s.debt+' loans</small></div><button class="b" data-a="rs" data-i="'+s.id+'">Restore</button></div>'),'No restore points yet. One is taken automatically every day and before risky changes.');
+ h+='<h4 class="sf2-h">Cloud copies</h4><div class="sf2-card" id="fgCloud">'+(sig?'<button class="b" data-a="cl">Load cloud restore points</button>':'Sign in to use cloud restore points.')+'</div>';return h}
+function draw(){const r=$('ftSafe');if(!r)return;const sc=r.scrollTop;
+ r.innerHTML='<div class="sf sf2"><h2>Data safety<button class="x" data-a="close" aria-label="Close">✕</button></h2>'+heroHtml()+tabsHtml()+'<div class="sf2-body">'+tabBody()+'</div></div>'+sheetHtml();r.scrollTop=sc}
+async function openDay(key){SF.day=key;SF.dd=null;const c=SF.daily.find(x=>x.day===key);if(c){try{SF.dd={data:JSON.parse(c.json)}}catch(e){SF.dd={err:1}}}draw()}
+async function bringBack(ids,dayKey){const c=SF.daily.find(x=>x.day===dayKey);if(!c)return;let data;try{data=JSON.parse(c.json)}catch(e){return alert('This copy could not be read.')}
+ const snapMap=new Map((data.expenseRecords||[]).filter(Boolean).map(r=>[String(r.id),r])),have=new Set(expenseRecords.map(r=>String(r.id))),list=ids.filter(i=>snapMap.has(String(i))&&!have.has(String(i)));
+ if(!list.length)return notify('Nothing to bring back');if(!confirm('Bring back '+list.length+(list.length===1?' entry':' entries')+' from the copy of '+dlab(dayKey)+'?\n\nNothing else changes. A restore point is saved first.'))return;
+ await ftSnap('Before bringing back entries',true);const tomb=new Set(getDeletedExpenseIds());list.forEach(i=>{expenseRecords.push(JSON.parse(JSON.stringify(snapMap.get(String(i)))));tomb.delete(String(i))});
+ LS.setItem('fintrack_deleted_expense_ids_v1',JSON.stringify([...tomb]));saveExpenseStorage();rerender();notify('Brought back '+list.length+(list.length===1?' entry':' entries'))}
 window.ftOpenSafety=function(){let r=$('ftSafe');if(!r){r=document.createElement('div');r.id='ftSafe';r.setAttribute('role','dialog');document.body.appendChild(r);
- r.addEventListener('click',onClick);}r.classList.add('on');render();};
+ r.addEventListener('click',onClick);}SF.tab='tm';SF.day=null;SF.dd=null;SF.month=today().slice(0,7);r.classList.add('on');r.scrollTop=0;render();};
+
 async function onClick(e){const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,r=$('ftSafe');
  if(a==='close'){r.classList.remove('on');return}
+ if(a==='tab'){SF.tab=b.dataset.t;SF.day=null;SF.dd=null;return draw()}
+ if(a==='mprev'||a==='mnext'){const [y,m]=SF.month.split('-').map(Number),d=new Date(y,m-1+(a==='mnext'?1:-1),1);SF.month=d.getFullYear()+'-'+pad2(d.getMonth()+1);return draw()}
+ if(a==='day')return openDay(b.dataset.d);
+ if(a==='dclose'){SF.day=null;SF.dd=null;return draw()}
+ if(a==='bb')return bringBack([b.dataset.id],SF.day).then(()=>render());
+ if(a==='bball'){const c=SF.daily.find(x=>x.day===b.dataset.d);if(!c)return;let d;try{d=JSON.parse(c.json)}catch(x){return}const have=new Set(expenseRecords.map(r=>String(r.id)));return bringBack((d.expenseRecords||[]).filter(r=>r&&!have.has(String(r.id))).map(r=>r.id),b.dataset.d).then(()=>render())}
  if(a==='snap'){await ftSnap('Manual',true);notify('Restore point saved');return render()}
  if(a==='dl')return guard(()=>exportJSONBackup());
  if(a==='bal'){r.classList.remove('on');return guard(()=>ftOpenBalanceAudit())}
@@ -12535,4 +12626,73 @@ window.ftOpenMerchants=function(){let r=$('ftMer');if(!r){r=document.createEleme
 })();
 </script>
 
+<style id="ft-safe2-css">
+#ftSafe{--sc:rgba(255,255,255,.05);--sb:rgba(255,255,255,.1);--st:#e2e8f0;--sm:#94a3b8;--sbg:#050914}
+body.ft-light #ftSafe{--sc:#fff;--sb:#dbe3ef;--st:#0f172a;--sm:#64748b;--sbg:#f1f5f9;background:#f1f5f9;color:#0f172a}
+body.ft-light #ftSafe h2{color:#0f172a}
+#ftSafe .sf2-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#ftSafe .sf2-alert{margin:12px 0 0;padding:12px;border-radius:16px;border:1px solid rgba(251,113,133,.5);background:rgba(244,63,94,.12);font-size:12.5px;line-height:1.5;color:var(--st)}
+#ftSafe .sf2-hero{display:flex;align-items:center;gap:14px;margin-top:14px;padding:16px;border-radius:20px;border:1px solid var(--sb);background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(14,165,233,.10))}
+#ftSafe .sf2-hero.warn{background:linear-gradient(135deg,rgba(245,158,11,.24),rgba(251,146,60,.10))}
+#ftSafe .sf2-hero.bad{background:linear-gradient(135deg,rgba(244,63,94,.26),rgba(251,113,133,.10))}
+#ftSafe .sf2-sh{width:52px;height:52px;border-radius:16px;flex:none;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.1);color:#6ee7b7}
+#ftSafe .sf2-hero.warn .sf2-sh{color:#fcd34d}#ftSafe .sf2-hero.bad .sf2-sh{color:#fda4af}
+#ftSafe .sf2-ht b{display:block;font-size:17px;font-weight:900;color:var(--st)}#ftSafe .sf2-ht small{display:block;font-size:11.5px;color:var(--sm);margin-top:2px}
+#ftSafe .sf2-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#ftSafe .sf2-chip{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:14px;background:var(--sc);border:1px solid var(--sb);min-width:0}
+#ftSafe .sf2-chip i{width:28px;height:28px;border-radius:9px;flex:none;display:grid;place-items:center;font-size:13px}
+#ftSafe .sf2-chip.ok i{background:rgba(52,211,153,.16);color:#6ee7b7}#ftSafe .sf2-chip.no i{background:rgba(251,191,36,.16);color:#fcd34d}
+#ftSafe .sf2-chip span{min-width:0}#ftSafe .sf2-chip b{display:block;font-size:12.5px;font-weight:800;color:var(--st);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ftSafe .sf2-chip small{display:block;font-size:10.5px;color:var(--sm)}
+#ftSafe .sf2-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ftSafe .sf2-btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 8px;border-radius:13px;border:1px solid var(--sb);background:var(--sc);color:var(--st);font-weight:800;font-size:12px}
+#ftSafe .sf2-btn.p{background:#6366f1;border-color:#6366f1;color:#fff}
+#ftSafe .sf2-tabs{display:flex;gap:4px;margin-top:16px;padding:4px;border-radius:14px;background:var(--sc);border:1px solid var(--sb);position:sticky;top:0;z-index:4;background:var(--sbg);box-shadow:0 0 0 6px var(--sbg)}
+#ftSafe .sf2-tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border:0;background:none;color:var(--sm);font-weight:800;font-size:11.5px;padding:8px 2px;border-radius:10px;white-space:nowrap}
+#ftSafe .sf2-tabs button.on{background:#6366f1;color:#fff}
+#ftSafe .sf2-tabs em{font-style:normal;font-size:10px;background:rgba(255,255,255,.18);border-radius:999px;padding:1px 6px}
+#ftSafe .sf2-body{margin-top:14px}
+#ftSafe .sf2-card{padding:12px;border-radius:18px;background:var(--sc);border:1px solid var(--sb);color:var(--st);font-size:12.5px}
+#ftSafe .sf2-mn{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}#ftSafe .sf2-mn b{font-size:15px;font-weight:900}
+#ftSafe .sf2-mn button{width:34px;height:34px;border-radius:10px;border:1px solid var(--sb);background:var(--sc);color:var(--st);font-size:18px;font-weight:800}#ftSafe .sf2-mn button:disabled{opacity:.3}
+#ftSafe .sf2-wk,#ftSafe .sf2-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+#ftSafe .sf2-wk span{text-align:center;font-size:10.5px;font-weight:800;color:var(--sm);padding-bottom:4px}
+#ftSafe .sf2-d{position:relative;aspect-ratio:1/1.05;border-radius:11px;border:1px solid transparent;background:rgba(148,163,184,.08);color:var(--st);padding:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:5px 6px;text-align:left}
+#ftSafe .sf2-d b{font-size:12.5px;font-weight:800}#ftSafe .sf2-d small{align-self:flex-end;font-size:9.5px;font-weight:800;color:var(--sm)}
+#ftSafe .sf2-d.h1{background:rgba(99,102,241,.18)}#ftSafe .sf2-d.h2{background:rgba(99,102,241,.34)}#ftSafe .sf2-d.h3{background:rgba(99,102,241,.55)}
+#ftSafe .sf2-d.h3 small,#ftSafe .sf2-d.h2 small{color:#e0e7ff}
+#ftSafe .sf2-d i{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 0 2px rgba(5,9,20,.5)}
+#ftSafe .sf2-d.cp{border-color:rgba(52,211,153,.5)}
+#ftSafe .sf2-d.td{outline:2px solid #a5b4fc;outline-offset:-1px}
+#ftSafe .sf2-d.sel{background:#6366f1;border-color:#a5b4fc;color:#fff}#ftSafe .sf2-d.sel small{color:#e0e7ff}
+#ftSafe .sf2-d:disabled{opacity:.28}
+#ftSafe .sf2-lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:10.5px;color:var(--sm)}#ftSafe .sf2-lg span{display:inline-flex;align-items:center;gap:6px}
+#ftSafe .sf2-lg i{width:10px;height:10px;border-radius:50%;display:inline-block}#ftSafe .sf2-lg i.g{background:#34d399}#ftSafe .sf2-lg i.s{background:rgba(99,102,241,.55);border-radius:3px}
+#ftSafe .sf2-note{font-size:11px;color:var(--sm);margin:10px 2px 0;line-height:1.5}
+#ftSafe .sf2-h{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--sm);margin:18px 0 8px}
+#ftSafe .sf2-li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--sb)}#ftSafe .sf2-li:last-child{border-bottom:0}
+#ftSafe .sf2-li .ic{width:34px;height:34px;border-radius:11px;background:rgba(99,102,241,.16);color:#a5b4fc;display:grid;place-items:center;flex:none;font-size:14px}
+#ftSafe .sf2-li>div{flex:1;min-width:0}#ftSafe .sf2-li b{display:block;font-size:12.5px;font-weight:800;color:var(--st);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ftSafe .sf2-li small{display:block;font-size:10.5px;color:var(--sm);margin-top:1px}
+#ftSafe .sf2-empty{padding:14px 6px;text-align:center;color:var(--sm);font-size:12.5px;line-height:1.5}#ftSafe .sf2-empty.big{padding:34px 16px;border:1px dashed var(--sb);border-radius:18px}
+#ftSafe .sf2-bg{position:fixed;inset:0;z-index:5;border:0;background:rgba(2,6,15,.62);padding:0}
+#ftSafe .sf2-sh2{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;max-height:86%;overflow:auto;z-index:6;background:#0f172a;border:1px solid var(--sb);border-radius:22px 22px 0 0;padding:8px 16px calc(24px + env(safe-area-inset-bottom));animation:sfUp .22s ease-out;overscroll-behavior:contain;color:var(--st)}
+body.ft-light #ftSafe .sf2-sh2{background:#fff}
+@keyframes sfUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+#ftSafe .sf2-grab{width:38px;height:4px;border-radius:2px;background:rgba(148,163,184,.4);margin:2px auto 10px}
+#ftSafe .sf2-st{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}#ftSafe .sf2-st small{font-size:11px;font-weight:700;color:var(--sm)}#ftSafe .sf2-st h3{font-size:19px;font-weight:900;margin:1px 0 0}
+#ftSafe .sf2-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}#ftSafe .sf2-sum>div{background:var(--sc);border:1px solid var(--sb);border-radius:12px;padding:9px;text-align:center}#ftSafe .sf2-sum b{display:block;font-size:14px;font-weight:900}#ftSafe .sf2-sum small{font-size:10px;color:var(--sm)}
+#ftSafe .sf2-cmp{margin-top:10px;padding:10px 12px;border-radius:14px;font-size:12px;line-height:1.5}#ftSafe .sf2-cmp b{display:block;font-weight:900;margin-bottom:1px}
+#ftSafe .sf2-cmp.same{background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.35)}#ftSafe .sf2-cmp.diff{background:rgba(245,158,11,.12);border:1px solid rgba(251,191,36,.35)}
+#ftSafe .sf2-cmp em{font-style:normal;font-weight:800}#ftSafe .sf2-cmp em.sfd{color:#fda4af}#ftSafe .sf2-cmp em.sfa{color:#6ee7b7}
+#ftSafe h5{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--sm);margin:16px 0 6px}
+#ftSafe .sf2-list{border-radius:14px;border:1px solid var(--sb);background:var(--sc);padding:2px 12px}
+#ftSafe .sf2-e{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--sb)}#ftSafe .sf2-e:last-child{border-bottom:0}
+#ftSafe .sf2-en{min-width:0}#ftSafe .sf2-en b{display:block;font-size:12.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ftSafe .sf2-en small{display:block;font-size:10.5px;color:var(--sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ftSafe .sf2-ea{text-align:right;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}#ftSafe .sf2-ea>b{font-size:13px;font-weight:900}#ftSafe .sf2-ea b.in{color:#6ee7b7}
+#ftSafe .sf2-e.missing{background:linear-gradient(90deg,rgba(244,63,94,.12),transparent);margin:0 -12px;padding-left:12px;padding-right:12px}
+#ftSafe .sf2-mini{border:1px solid rgba(251,113,133,.5);background:rgba(244,63,94,.15);color:#fda4af;border-radius:9px;padding:3px 9px;font-size:10.5px;font-weight:800}
+#ftSafe .sf2-tag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px}#ftSafe .sf2-tag.n{background:rgba(52,211,153,.16);color:#6ee7b7}#ftSafe .sf2-tag.e{background:rgba(251,191,36,.16);color:#fcd34d}
+#ftSafe .sf2-act{display:flex;flex-direction:column;gap:8px}
+#ftSafe .sf2-opt{text-align:left;border-radius:14px;padding:12px;color:var(--st);border:1px solid var(--sb);background:var(--sc)}#ftSafe .sf2-opt b{display:block;font-size:13px;font-weight:900}#ftSafe .sf2-opt small{display:block;font-size:11px;color:var(--sm);margin-top:2px;line-height:1.4}
+#ftSafe .sf2-opt.safe{background:rgba(16,185,129,.14);border-color:rgba(52,211,153,.5)}#ftSafe .sf2-opt.danger{background:rgba(244,63,94,.10);border-color:rgba(251,113,133,.4)}#ftSafe .sf2-opt.danger b{color:#fda4af}
+</style>
 </body></html>
